@@ -1,10 +1,3 @@
-# 12n0name AI — Complete Website
-
-Save this as `index.html` and replace your existing file.
-
-**Important configuration:** The health checker uses your current public Funnel address. Chat requests use `/api/chat`, a secure backend proxy endpoint. You must deploy that backend before chat generation can work. Never put your `LLAMA_API_KEY` in this file.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -971,22 +964,3 @@ input.addEventListener("input", function() {
 </script>
 </body>
 </html>
-```
-
----
-
-## Configuration summary
-
-| Feature | Configuration |
-|---|---|
-| Public health check | Your new Funnel `/health` |
-| Status refresh | Every 10 seconds |
-| Chat API | `/api/chat` secure backend |
-| API key | Backend only |
-| Themes | Dark and light |
-| Mobile layout | Responsive |
-| Code blocks | Copy support |
-| Generation | Stop button |
-| Chat history | Current session |
-
-**Important:** This is the complete frontend, not the backend. Your public health check should now be able to show Online, provided browser CORS allows your GitHub Pages origin. Chat requires the secure proxy to be deployed separately.
