@@ -8,624 +8,602 @@
 
 <style>
 :root {
-    --bg: #0b0d10;
-    --sidebar: #111318;
-    --surface: #171a20;
-    --hover: #22262e;
-    --border: #292e38;
-    --text: #edf0f5;
-    --muted: #9299a7;
-    --accent: #69aaff;
-    --user: #202936;
-    --assistant: #14171d;
-    --success: #35c779;
-    --danger: #ff6262;
+    --bg:#0b0d10;
+    --sidebar:#111318;
+    --surface:#171a20;
+    --hover:#22262e;
+    --border:#292e38;
+    --text:#edf0f5;
+    --muted:#9299a7;
+    --accent:#69aaff;
+    --user:#202936;
+    --success:#35c779;
+    --danger:#ff6262;
 }
 
 body.light {
-    --bg: #f5f6f8;
-    --sidebar: #ffffff;
-    --surface: #ffffff;
-    --hover: #edf0f4;
-    --border: #dfe3e9;
-    --text: #171a20;
-    --muted: #737b89;
-    --accent: #176ed1;
-    --user: #e7effa;
-    --assistant: #ffffff;
-    --success: #159b58;
-    --danger: #dc4545;
+    --bg:#f5f6f8;
+    --sidebar:#fff;
+    --surface:#fff;
+    --hover:#edf0f4;
+    --border:#dfe3e9;
+    --text:#171a20;
+    --muted:#737b89;
+    --accent:#176ed1;
+    --user:#e7effa;
+    --success:#159b58;
+    --danger:#dc4545;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    height: 100vh;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, system-ui, Arial, sans-serif;
+    margin:0;
+    height:100vh;
+    overflow:hidden;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,system-ui,Arial,sans-serif;
 }
 
-button, textarea {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
+button,textarea { font:inherit; }
+button { cursor:pointer; }
 
 .app {
-    display: flex;
-    height: 100vh;
+    display:flex;
+    height:100vh;
 }
 
 /* SIDEBAR */
 
 .sidebar {
-    width: 260px;
-    min-width: 260px;
-    background: var(--sidebar);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    padding: 17px;
-    transition: transform .25s;
+    width:260px;
+    min-width:260px;
+    background:var(--sidebar);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    padding:17px;
+    z-index:30;
+}
+
+.brand-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:27px;
 }
 
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 19px;
-    font-weight: 750;
-    margin-bottom: 27px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:19px;
+    font-weight:750;
 }
 
 .brand-icon {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    background: var(--accent);
-    color: white;
-    font-weight: 800;
+    width:34px;
+    height:34px;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    background:var(--accent);
+    color:white;
+    font-weight:800;
+}
+
+.close-sidebar {
+    display:none;
+    width:36px;
+    height:36px;
+    border:0;
+    border-radius:9px;
+    background:var(--hover);
+    color:var(--text);
+    font-size:21px;
 }
 
 .new-chat {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 12px;
-    border-radius: 10px;
-    text-align: left;
-    margin-bottom: 20px;
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:12px;
+    border-radius:10px;
+    text-align:left;
+    margin-bottom:20px;
 }
 
 .new-chat:hover,
 .sidebar-button:hover {
-    background: var(--hover);
+    background:var(--hover);
 }
 
 .sidebar-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: 1px;
-    margin: 8px 0 12px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    letter-spacing:1px;
+    margin:8px 0 12px;
 }
 
 .sidebar-button {
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    text-align: left;
-    padding: 11px;
-    border-radius: 8px;
-    width: 100%;
-    margin-bottom: 4px;
+    border:0;
+    background:transparent;
+    color:var(--text);
+    text-align:left;
+    padding:11px;
+    border-radius:8px;
+    width:100%;
+    margin-bottom:4px;
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-}
+.sidebar-bottom { margin-top:auto; }
 
 .sidebar-footer {
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
-    color: var(--muted);
-    font-size: 12px;
+    border-top:1px solid var(--border);
+    padding-top:12px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* MOBILE OVERLAY */
+
+.sidebar-overlay {
+    display:none;
 }
 
 /* MAIN */
 
 .main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
 }
 
 .topbar {
-    height: 58px;
-    min-height: 58px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 22px;
+    height:58px;
+    min-height:58px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
 }
 
 .topbar-left,
 .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+    display:flex;
+    align-items:center;
+    gap:13px;
 }
 
 .topbar-title {
-    font-size: 14px;
-    font-weight: 650;
+    font-size:14px;
+    font-weight:650;
 }
 
 .icon-button {
-    border: 0;
-    color: var(--text);
-    background: transparent;
-    padding: 8px;
-    border-radius: 8px;
+    border:0;
+    color:var(--text);
+    background:transparent;
+    padding:8px;
+    border-radius:8px;
 }
 
-.icon-button:hover {
-    background: var(--hover);
-}
+.icon-button:hover { background:var(--hover); }
 
 .status {
-    font-size: 12px;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 7px;
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:7px;
 }
 
 .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--muted);
 }
 
-.status.online .status-dot {
-    background: var(--success);
-}
-
-.status.offline .status-dot {
-    background: var(--danger);
-}
-
-.status.connecting .status-dot {
-    background: #e6b44b;
-}
+.status.online .status-dot { background:var(--success); }
+.status.offline .status-dot { background:var(--danger); }
+.status.connecting .status-dot { background:#e6b44b; }
 
 /* CHAT */
 
 .chat-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 30px 18px;
-    scroll-behavior: smooth;
+    flex:1;
+    overflow-y:auto;
+    padding:30px 18px;
+    scroll-behavior:smooth;
 }
 
 .chat-container {
-    width: 100%;
-    max-width: 850px;
-    margin: 0 auto;
+    width:100%;
+    max-width:850px;
+    margin:0 auto;
 }
 
 .welcome {
-    min-height: 55vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    min-height:55vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
 }
 
 .welcome-logo {
-    width: 65px;
-    height: 65px;
-    border-radius: 19px;
-    background: var(--accent);
-    color: white;
-    display: grid;
-    place-items: center;
-    font-size: 28px;
-    font-weight: 800;
-    margin-bottom: 20px;
+    width:65px;
+    height:65px;
+    border-radius:19px;
+    background:var(--accent);
+    color:white;
+    display:grid;
+    place-items:center;
+    font-size:28px;
+    font-weight:800;
+    margin-bottom:20px;
 }
 
-.welcome h1 {
-    font-size: 28px;
-    margin: 0 0 10px;
-}
-
-.welcome p {
-    color: var(--muted);
-    font-size: 14px;
-}
+.welcome h1 { font-size:28px; margin:0 0 10px; }
+.welcome p { color:var(--muted); font-size:14px; }
 
 .messages {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
 }
 
 .message {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
 }
 
-.message.user {
-    align-items: flex-end;
-}
-
-.message.assistant {
-    align-items: flex-start;
-}
+.message.user { align-items:flex-end; }
+.message.assistant { align-items:flex-start; }
 
 .message-role {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: .5px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    letter-spacing:.5px;
 }
 
 .message-content {
-    max-width: 90%;
-    padding: 13px 16px;
-    border-radius: 13px;
-    background: var(--assistant);
-    border: 1px solid var(--border);
-    font-size: 14px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
-    user-select: text;
+    max-width:90%;
+    padding:13px 16px;
+    border-radius:13px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    font-size:14px;
+    line-height:1.7;
+    overflow-wrap:anywhere;
+    user-select:text;
 }
 
-.user .message-content {
-    background: var(--user);
-}
+.user .message-content { background:var(--user); }
 
-.message-content p {
-    margin: 0 0 10px;
-}
-
-.message-content p:last-child {
-    margin-bottom: 0;
-}
+.message-content p { margin:0 0 10px; }
+.message-content p:last-child { margin-bottom:0; }
 
 .message-content ul,
-.message-content ol {
-    padding-left: 22px;
-}
+.message-content ol { padding-left:22px; }
 
 .message-content pre {
-    background: #090b0f;
-    color: #e7edf7;
-    padding: 14px;
-    border-radius: 9px;
-    overflow-x: auto;
-    white-space: pre;
+    background:#090b0f;
+    color:#e7edf7;
+    padding:14px;
+    border-radius:9px;
+    overflow-x:auto;
+    white-space:pre;
 }
 
 .message-content code {
-    font-family: Consolas, monospace;
-    font-size: 13px;
+    font-family:Consolas,monospace;
+    font-size:13px;
 }
 
-.message-content :not(pre) > code {
-    background: var(--hover);
-    padding: 2px 5px;
-    border-radius: 4px;
+.message-content :not(pre)>code {
+    background:var(--hover);
+    padding:2px 5px;
+    border-radius:4px;
 }
-
-/* LINKS */
 
 .message-content a {
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
-    user-select: text;
-    overflow-wrap: anywhere;
-}
-
-.message-content a:hover {
-    opacity: .8;
+    color:var(--accent);
+    text-decoration:underline;
+    cursor:pointer;
+    user-select:text;
+    overflow-wrap:anywhere;
 }
 
 /* COMPOSER */
 
 .composer-wrapper {
-    padding: 12px 18px 18px;
-    background: var(--bg);
+    padding:12px 18px 18px;
+    background:var(--bg);
 }
 
 .composer {
-    max-width: 850px;
-    margin: 0 auto;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 15px;
-    padding: 12px;
+    max-width:850px;
+    margin:0 auto;
+    border:1px solid var(--border);
+    background:var(--surface);
+    border-radius:15px;
+    padding:12px;
 }
 
 #prompt {
-    width: 100%;
-    min-height: 48px;
-    max-height: 180px;
-    resize: none;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: var(--text);
-    font-size: 14px;
-    padding: 7px;
+    width:100%;
+    min-height:48px;
+    max-height:180px;
+    resize:none;
+    border:0;
+    outline:none;
+    background:transparent;
+    color:var(--text);
+    font-size:14px;
+    padding:7px;
 }
 
-#prompt::placeholder {
-    color: var(--muted);
-}
+#prompt::placeholder { color:var(--muted); }
 
 .composer-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
 }
 
 .composer-options {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
 }
 
 .search-toggle {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    color: var(--muted);
-    cursor: pointer;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:12px;
+    color:var(--muted);
+    cursor:pointer;
 }
 
-.search-toggle input {
-    accent-color: var(--accent);
-}
+.search-toggle input { accent-color:var(--accent); }
 
 .send-button {
-    background: var(--accent);
-    border: 0;
-    color: white;
-    border-radius: 9px;
-    padding: 9px 17px;
-    font-weight: 650;
+    background:var(--accent);
+    border:0;
+    color:white;
+    border-radius:9px;
+    padding:9px 17px;
+    font-weight:650;
 }
 
 .send-button:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-
-.send-button:hover:not(:disabled) {
-    filter: brightness(1.1);
+    opacity:.45;
+    cursor:not-allowed;
 }
 
 .stop-button {
-    background: var(--danger);
-    border: 0;
-    color: white;
-    border-radius: 9px;
-    padding: 9px 15px;
-    display: none;
+    background:var(--danger);
+    border:0;
+    color:white;
+    border-radius:9px;
+    padding:9px 15px;
+    display:none;
 }
 
 .disclaimer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 10px;
-    margin-top: 10px;
+    text-align:center;
+    color:var(--muted);
+    font-size:10px;
+    margin-top:10px;
 }
 
 .typing {
-    color: var(--muted);
-    font-size: 13px;
-    padding: 8px 0;
+    color:var(--muted);
+    font-size:13px;
+    padding:8px 0;
 }
 
-/* MOBILE */
+.mobile-menu { display:none; }
 
-.mobile-menu {
-    display: none;
-}
+/* MOBILE SIDEBAR */
 
-@media (max-width: 700px) {
+@media(max-width:700px) {
+
     .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        z-index: 10;
-        transform: translateX(-100%);
+        position:fixed;
+        top:0;
+        bottom:0;
+        left:0;
+        height:100dvh;
+        width:min(290px,85vw);
+        min-width:0;
+        transform:translateX(-105%);
+        transition:transform .25s ease;
+        box-shadow:none;
     }
 
     .sidebar.open {
-        transform: translateX(0);
+        transform:translateX(0);
+        box-shadow:10px 0 40px rgba(0,0,0,.35);
     }
 
-    .mobile-menu {
-        display: inline-block;
+    .close-sidebar {
+        display:grid;
+        place-items:center;
     }
 
-    .topbar {
-        padding: 0 12px;
+    .sidebar-overlay {
+        display:block;
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.55);
+        z-index:20;
+        opacity:0;
+        visibility:hidden;
+        transition:opacity .25s, visibility .25s;
     }
 
-    .chat-area {
-        padding: 20px 12px;
+    .sidebar-overlay.active {
+        opacity:1;
+        visibility:visible;
     }
 
-    .message-content {
-        max-width: 96%;
-    }
+    .mobile-menu { display:inline-block; }
 
-    .welcome h1 {
-        font-size: 23px;
-    }
+    .topbar { padding:0 12px; }
+    .chat-area { padding:20px 12px; }
 
-    .composer-wrapper {
-        padding: 8px;
-    }
+    .message-content { max-width:96%; }
+
+    .welcome h1 { font-size:23px; }
+
+    .composer-wrapper { padding:8px; }
 }
 </style>
 </head>
 
 <body>
 
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <div class="app">
 
-    <aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand-row">
 
         <div class="brand">
             <div class="brand-icon">12</div>
             <span>12n0name AI</span>
         </div>
 
-        <button class="new-chat" id="newChatButton">
-            ＋ New chat
-        </button>
+        <button class="close-sidebar"
+                id="closeSidebar"
+                aria-label="Close sidebar">×</button>
 
-        <div class="sidebar-label">WORKSPACE</div>
+    </div>
 
-        <button class="sidebar-button" id="themeButton">
-            ◐ Change appearance
-        </button>
+    <button class="new-chat" id="newChatButton">
+        ＋ New chat
+    </button>
 
-        <button class="sidebar-button" id="clearButton">
-            ↻ Clear conversation
-        </button>
+    <div class="sidebar-label">WORKSPACE</div>
 
-        <div class="sidebar-bottom">
-            <div class="sidebar-footer">
-                12n0name AI<br>
-                Local AI inference
-            </div>
+    <button class="sidebar-button" id="themeButton">
+        ◐ Change appearance
+    </button>
+
+    <button class="sidebar-button" id="clearButton">
+        ↻ Clear conversation
+    </button>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-footer">
+            12n0name AI<br>
+            Local AI inference
+        </div>
+    </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+    <div class="topbar-left">
+        <button class="icon-button mobile-menu"
+                id="menuButton"
+                aria-label="Open sidebar">☰</button>
+
+        <span class="topbar-title">12n0name AI</span>
+    </div>
+
+    <div class="topbar-right">
+        <div class="status connecting" id="serverStatus">
+            <span class="status-dot"></span>
+            <span id="statusText">Connecting...</span>
+        </div>
+    </div>
+
+</header>
+
+<section class="chat-area" id="chatArea">
+
+    <div class="chat-container">
+
+        <div class="welcome" id="welcome">
+            <div class="welcome-logo">12</div>
+            <h1>How can I help you?</h1>
+            <p>Powered by 12n0name AI</p>
         </div>
 
-    </aside>
+        <div class="messages" id="messages"></div>
 
-    <main class="main">
+    </div>
 
-        <header class="topbar">
+</section>
 
-            <div class="topbar-left">
-                <button class="icon-button mobile-menu"
-                        id="menuButton">☰</button>
+<footer class="composer-wrapper">
 
-                <span class="topbar-title">12n0name AI</span>
+    <div class="composer">
+
+        <textarea id="prompt"
+                  placeholder="Message 12n0name AI..."
+                  rows="1"></textarea>
+
+        <div class="composer-bottom">
+
+            <div class="composer-options">
+                <label class="search-toggle">
+                    <input type="checkbox" id="webSearch">
+                    Web search
+                </label>
             </div>
 
-            <div class="topbar-right">
-                <div class="status connecting" id="serverStatus">
-                    <span class="status-dot"></span>
-                    <span id="statusText">Connecting...</span>
-                </div>
+            <div>
+                <button class="stop-button" id="stopButton">
+                    Stop
+                </button>
+
+                <button class="send-button" id="sendButton">
+                    Send ↑
+                </button>
             </div>
 
-        </header>
+        </div>
 
-        <section class="chat-area" id="chatArea">
+    </div>
 
-            <div class="chat-container">
+    <div class="disclaimer">
+        AI can make mistakes. Verify important information.
+    </div>
 
-                <div class="welcome" id="welcome">
+</footer>
 
-                    <div class="welcome-logo">12</div>
-
-                    <h1>How can I help you?</h1>
-
-                    <p>
-                        Powered by 12n0name AI
-                    </p>
-
-                </div>
-
-                <div class="messages" id="messages"></div>
-
-            </div>
-
-        </section>
-
-        <footer class="composer-wrapper">
-
-            <div class="composer">
-
-                <textarea
-                    id="prompt"
-                    placeholder="Message 12n0name AI..."
-                    rows="1"
-                ></textarea>
-
-                <div class="composer-bottom">
-
-                    <div class="composer-options">
-
-                        <label class="search-toggle">
-                            <input type="checkbox" id="webSearch">
-                            Web search
-                        </label>
-
-                    </div>
-
-                    <div>
-                        <button class="stop-button" id="stopButton">
-                            Stop
-                        </button>
-
-                        <button class="send-button" id="sendButton">
-                            Send ↑
-                        </button>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="disclaimer">
-                AI can make mistakes. Verify important information.
-            </div>
-
-        </footer>
-
-    </main>
-
+</main>
 </div>
 
 <script>
-/* ==========================================
-   CONFIGURATION
-========================================== */
+
+/* CONFIGURATION */
 
 const HEALTH_URL =
-    "https://desktop-1dmcset.tail77d397.ts.net/health";
+"https://desktop-1dmcset.tail77d397.ts.net/health";
 
 const CHAT_PROXY_URL =
-    "https://desktop-1dmcset.tail77d397.ts.net/api/chat";
+"https://desktop-1dmcset.tail77d397.ts.net/api/chat";
 
 const MAX_OUTPUT_TOKENS = 4096;
 
@@ -635,58 +613,62 @@ You are 12n0name AI.
 Be accurate, direct, and concise.
 Normally answer in 2–5 sentences or up to 4 short bullet points.
 Avoid unnecessary introductions and repeated conclusions.
-Give detailed explanations only when requested or genuinely necessary.
-
+Give detailed explanations only when requested.
 Never invent facts, dates, sources, or URLs.
-When web search results are supplied, use those results.
-Cite sources using valid Markdown links with their exact URLs.
-Never fabricate citations.
-If evidence is insufficient, clearly say so.
+When web search results are supplied, use those results
+and cite their exact URLs.
+If unsure, say so.
 `;
 
-/* ==========================================
-   STATE
-========================================== */
+/* STATE */
 
 let conversation = [];
 let controller = null;
 let isGenerating = false;
 let serverOnline = false;
 
-/* ==========================================
-   ELEMENTS
-========================================== */
+/* ELEMENTS */
 
-const messagesElement =
-    document.getElementById("messages");
+const messagesElement = document.getElementById("messages");
+const welcomeElement = document.getElementById("welcome");
+const chatArea = document.getElementById("chatArea");
+const promptInput = document.getElementById("prompt");
+const sendButton = document.getElementById("sendButton");
+const stopButton = document.getElementById("stopButton");
+const statusElement = document.getElementById("serverStatus");
+const statusText = document.getElementById("statusText");
+const webSearch = document.getElementById("webSearch");
 
-const welcomeElement =
-    document.getElementById("welcome");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-const chatArea =
-    document.getElementById("chatArea");
+/* SIDEBAR OPEN AND CLOSE */
 
-const promptInput =
-    document.getElementById("prompt");
+function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("active");
+}
 
-const sendButton =
-    document.getElementById("sendButton");
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("active");
+}
 
-const stopButton =
-    document.getElementById("stopButton");
+document.getElementById("menuButton")
+    .addEventListener("click", openSidebar);
 
-const statusElement =
-    document.getElementById("serverStatus");
+document.getElementById("closeSidebar")
+    .addEventListener("click", closeSidebar);
 
-const statusText =
-    document.getElementById("statusText");
+sidebarOverlay.addEventListener("click", closeSidebar);
 
-const webSearch =
-    document.getElementById("webSearch");
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeSidebar();
+    }
+});
 
-/* ==========================================
-   SERVER STATUS
-========================================== */
+/* SERVER STATUS */
 
 function updateStatus(state, text) {
     statusElement.className = "status " + state;
@@ -697,27 +679,22 @@ async function checkServer() {
     updateStatus("connecting", "Connecting...");
 
     const timeout = new AbortController();
-
-    const timer = setTimeout(
-        () => timeout.abort(),
-        8000
-    );
+    const timer = setTimeout(() => timeout.abort(), 8000);
 
     try {
         const response = await fetch(HEALTH_URL, {
-            method: "GET",
             cache: "no-store",
             signal: timeout.signal
         });
 
         if (!response.ok) {
-            throw new Error("Health check failed: " + response.status);
+            throw new Error("Health check failed");
         }
 
         const data = await response.json();
 
         if (data.status !== "proxy_online") {
-            throw new Error("Proxy is not online");
+            throw new Error("Proxy offline");
         }
 
         serverOnline = true;
@@ -735,54 +712,34 @@ async function checkServer() {
 checkServer();
 setInterval(checkServer, 10000);
 
-/* ==========================================
-   HTML ESCAPING
-========================================== */
+/* HTML ESCAPING */
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return entities[character];
-    });
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[character]);
 }
 
-/* ==========================================
-   MARKDOWN LINK SUPPORT
-========================================== */
+/* SAFE MARKDOWN LINKS */
 
-function renderMarkdownLinks(escapedText) {
-
-    const linkPattern =
-        /\[([^\]]+)\]\((https?:\/\/[^\s)<>]+)\)/gi;
-
-    return escapedText.replace(
-        linkPattern,
+function renderMarkdownLinks(text) {
+    return text.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)<>]+)\)/gi,
         (match, label, url) => {
-
             try {
-                const parsedURL = new URL(url);
+                const parsed = new URL(url);
 
-                if (
-                    parsedURL.protocol !== "https:" &&
-                    parsedURL.protocol !== "http:"
-                ) {
+                if (!["https:", "http:"].includes(parsed.protocol)) {
                     return label;
                 }
 
-                return (
-                    '<a href="' + url +
-                    '" target="_blank" ' +
-                    'rel="noopener noreferrer">' +
-                    label +
-                    '</a>'
-                );
+                return `<a href="${escapeHTML(parsed.href)}"
+                    target="_blank"
+                    rel="noopener noreferrer">${label}</a>`;
 
             } catch {
                 return label;
@@ -791,41 +748,29 @@ function renderMarkdownLinks(escapedText) {
     );
 }
 
-/* ==========================================
-   BASIC MARKDOWN RENDERER
-========================================== */
+/* MARKDOWN */
 
 function renderMarkdown(rawText) {
-
     let text = escapeHTML(rawText);
 
-    // Preserve fenced code blocks.
     const codeBlocks = [];
 
     text = text.replace(
         /```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g,
         (match, language, code) => {
-
             const index = codeBlocks.length;
-
-            codeBlocks.push(
-                '<pre><code>' + code + '</code></pre>'
-            );
-
-            return "%%CODEBLOCK" + index + "%%";
+            codeBlocks.push(`<pre><code>${code}</code></pre>`);
+            return `%%CODEBLOCK${index}%%`;
         }
     );
 
-    // Markdown links.
     text = renderMarkdownLinks(text);
 
-    // Inline code.
     text = text.replace(
         /`([^`\n]+)`/g,
         "<code>$1</code>"
     );
 
-    // Bold and italic.
     text = text.replace(
         /\*\*(.*?)\*\*/g,
         "<strong>$1</strong>"
@@ -836,54 +781,32 @@ function renderMarkdown(rawText) {
         "<em>$1</em>"
     );
 
-    // Headings.
-    text = text.replace(
-        /^### (.+)$/gm,
-        "<h3>$1</h3>"
-    );
+    text = text.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+    text = text.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+    text = text.replace(/^# (.+)$/gm, "<h2>$1</h2>");
 
-    text = text.replace(
-        /^## (.+)$/gm,
-        "<h2>$1</h2>"
-    );
-
-    text = text.replace(
-        /^# (.+)$/gm,
-        "<h2>$1</h2>"
-    );
-
-    // Unordered lists.
-    text = text.replace(
-        /^(?:- |\* )(.*)$/gm,
-        "<li>$1</li>"
-    );
+    text = text.replace(/^(?:- |\* )(.*)$/gm, "<li>$1</li>");
 
     text = text.replace(
         /(?:<li>.*<\/li>\n?)+/g,
         match => "<ul>" + match + "</ul>"
     );
 
-    // Paragraphs and line breaks.
-    text = text
-        .split(/\n{2,}/)
-        .map(block => {
+    text = text.split(/\n{2,}/).map(block => {
 
-            if (
-                block.startsWith("<h") ||
-                block.startsWith("<ul>") ||
-                block.startsWith("<pre>") ||
-                block.startsWith("%%CODEBLOCK")
-            ) {
-                return block;
-            }
+        if (
+            block.startsWith("<h") ||
+            block.startsWith("<ul>") ||
+            block.startsWith("<pre>") ||
+            block.startsWith("%%CODEBLOCK")
+        ) {
+            return block;
+        }
 
-            return "<p>" +
-                block.replace(/\n/g, "<br>") +
-                "</p>";
-        })
-        .join("");
+        return "<p>" + block.replace(/\n/g, "<br>") + "</p>";
 
-    // Restore code blocks.
+    }).join("");
+
     text = text.replace(
         /%%CODEBLOCK(\d+)%%/g,
         (match, index) => codeBlocks[Number(index)]
@@ -892,39 +815,28 @@ function renderMarkdown(rawText) {
     return text;
 }
 
-/* ==========================================
-   MESSAGE DISPLAY
-========================================== */
+/* DISPLAY MESSAGES */
 
 function addMessage(role, content) {
-
     welcomeElement.style.display = "none";
 
     const wrapper = document.createElement("div");
-
-    wrapper.className =
-        "message " +
+    wrapper.className = "message " +
         (role === "user" ? "user" : "assistant");
 
     const roleLabel = document.createElement("div");
-
     roleLabel.className = "message-role";
-
     roleLabel.textContent =
         role === "user" ? "YOU" : "12n0name AI";
 
     const messageContent = document.createElement("div");
-
     messageContent.className = "message-content";
-
-    messageContent.innerHTML =
-        renderMarkdown(content);
+    messageContent.innerHTML = renderMarkdown(content);
 
     wrapper.appendChild(roleLabel);
     wrapper.appendChild(messageContent);
 
     messagesElement.appendChild(wrapper);
-
     scrollToBottom();
 
     return messageContent;
@@ -934,51 +846,30 @@ function scrollToBottom() {
     chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-/* ==========================================
-   GENERATING INDICATOR
-========================================== */
+/* TYPING INDICATOR */
 
 function showTyping() {
-
     const element = document.createElement("div");
-
     element.className = "typing";
     element.id = "typingIndicator";
-
     element.textContent = "12n0name AI is thinking...";
-
     messagesElement.appendChild(element);
-
     scrollToBottom();
 }
 
 function removeTyping() {
-
-    const element =
-        document.getElementById("typingIndicator");
-
-    if (element) {
-        element.remove();
-    }
+    document.getElementById("typingIndicator")?.remove();
 }
 
-/* ==========================================
-   SEND MESSAGE
-========================================== */
+/* SEND MESSAGE */
 
 async function sendMessage() {
-
     const message = promptInput.value.trim();
 
-    if (!message || isGenerating) {
-        return;
-    }
+    if (!message || isGenerating) return;
 
     if (!serverOnline) {
-        addMessage(
-            "assistant",
-            "The AI server is currently offline. Please try again when it is online."
-        );
+        addMessage("assistant", "The AI server is currently offline. Please try again when it is online.");
         return;
     }
 
@@ -986,14 +877,13 @@ async function sendMessage() {
     promptInput.style.height = "auto";
 
     conversation.push({
-        role: "user",
-        content: message
+        role:"user",
+        content:message
     });
 
     addMessage("user", message);
 
     isGenerating = true;
-
     sendButton.style.display = "none";
     stopButton.style.display = "inline-block";
 
@@ -1002,55 +892,34 @@ async function sendMessage() {
     controller = new AbortController();
 
     try {
-
         const requestMessages = [
             {
-                role: "system",
-                content: SYSTEM_PROMPT
+                role:"system",
+                content:SYSTEM_PROMPT
             },
             ...conversation.slice(-39)
         ];
 
         const response = await fetch(CHAT_PROXY_URL, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
             },
-
-            signal: controller.signal,
-
-            body: JSON.stringify({
-
-                messages: requestMessages,
-
-                max_tokens: MAX_OUTPUT_TOKENS,
-
-                temperature: 0.5,
-
-                web_search: webSearch.checked
-
+            signal:controller.signal,
+            body:JSON.stringify({
+                messages:requestMessages,
+                max_tokens:MAX_OUTPUT_TOKENS,
+                temperature:0.5,
+                web_search:webSearch.checked
             })
-
         });
 
         if (!response.ok) {
-
             const errorText = await response.text();
-
-            throw new Error(
-                "HTTP " + response.status +
-                ": " + errorText.slice(0, 300)
-            );
+            throw new Error("HTTP " + response.status + ": " + errorText.slice(0,300));
         }
 
         const data = await response.json();
-
-        /*
-           Supports the usual OpenAI-compatible
-           llama.cpp response format.
-        */
 
         const answer =
             data.choices?.[0]?.message?.content ??
@@ -1059,193 +928,102 @@ async function sendMessage() {
             data.message ??
             null;
 
-        if (
-            typeof answer !== "string" ||
-            !answer.trim()
-        ) {
-            throw new Error(
-                "The AI returned an empty or unexpected response."
-            );
+        if (typeof answer !== "string" || !answer.trim()) {
+            throw new Error("The AI returned an empty response.");
         }
 
         conversation.push({
-            role: "assistant",
-            content: answer
+            role:"assistant",
+            content:answer
         });
 
         removeTyping();
-
         addMessage("assistant", answer);
 
     } catch (error) {
-
         removeTyping();
 
         if (error.name === "AbortError") {
-
-            addMessage(
-                "assistant",
-                "Generation stopped."
-            );
-
+            addMessage("assistant", "Generation stopped.");
         } else {
-
-            console.error("Chat error:", error);
-
-            addMessage(
-                "assistant",
-                "Chat request failed: " + error.message
-            );
-
+            console.error(error);
+            addMessage("assistant", "Chat request failed: " + error.message);
         }
 
     } finally {
-
         isGenerating = false;
         controller = null;
-
         sendButton.style.display = "inline-block";
         stopButton.style.display = "none";
-
         promptInput.focus();
     }
 }
 
-/* ==========================================
-   STOP GENERATION
-========================================== */
+/* STOP */
 
 stopButton.addEventListener("click", () => {
-
-    if (controller) {
-        controller.abort();
-    }
-
+    controller?.abort();
 });
 
-/* ==========================================
-   SEND BUTTON
-========================================== */
+/* SEND */
 
-sendButton.addEventListener(
-    "click",
-    sendMessage
-);
-
-/* ==========================================
-   KEYBOARD
-========================================== */
+sendButton.addEventListener("click", sendMessage);
 
 promptInput.addEventListener("keydown", event => {
-
-    if (
-        event.key === "Enter" &&
-        !event.shiftKey
-    ) {
+    if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
     }
-
 });
 
-/* ==========================================
-   AUTO RESIZE TEXTAREA
-========================================== */
+/* TEXTAREA RESIZE */
 
 promptInput.addEventListener("input", () => {
-
     promptInput.style.height = "auto";
-
     promptInput.style.height =
-        Math.min(promptInput.scrollHeight, 180) +
-        "px";
-
+        Math.min(promptInput.scrollHeight, 180) + "px";
 });
 
-/* ==========================================
-   NEW CHAT
-========================================== */
+/* NEW CHAT */
 
 function newChat() {
-
     if (isGenerating && controller) {
         controller.abort();
     }
 
     conversation = [];
-
     messagesElement.innerHTML = "";
-
     welcomeElement.style.display = "flex";
-
     promptInput.value = "";
-
+    closeSidebar();
     promptInput.focus();
 }
 
-document
-    .getElementById("newChatButton")
+document.getElementById("newChatButton")
     .addEventListener("click", newChat);
 
-document
-    .getElementById("clearButton")
+document.getElementById("clearButton")
     .addEventListener("click", newChat);
 
-/* ==========================================
-   THEME SWITCH
-========================================== */
+/* THEME */
 
-document
-    .getElementById("themeButton")
+document.getElementById("themeButton")
     .addEventListener("click", () => {
 
         document.body.classList.toggle("light");
 
-        const light =
-            document.body.classList.contains("light");
+        const light = document.body.classList.contains("light");
 
         localStorage.setItem(
             "12n0name-theme",
             light ? "light" : "dark"
         );
-
     });
 
-if (
-    localStorage.getItem("12n0name-theme") === "light"
-) {
+if (localStorage.getItem("12n0name-theme") === "light") {
     document.body.classList.add("light");
 }
 
-/* ==========================================
-   MOBILE SIDEBAR
-========================================== */
-
-const sidebar =
-    document.getElementById("sidebar");
-
-document
-    .getElementById("menuButton")
-    .addEventListener("click", () => {
-
-        sidebar.classList.toggle("open");
-
-    });
-
-document.addEventListener("click", event => {
-
-    if (
-        window.innerWidth <= 700 &&
-        sidebar.classList.contains("open") &&
-        !sidebar.contains(event.target) &&
-        !event.target.closest("#menuButton")
-    ) {
-        sidebar.classList.remove("open");
-    }
-
-});
-
 </script>
-
 </body>
 </html>
