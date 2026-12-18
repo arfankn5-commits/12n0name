@@ -369,6 +369,42 @@ button {
     border-radius:14px;
 }
 
+.web-search-toggle {
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:0 8px 10px;
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+    cursor:pointer;
+    user-select:none;
+}
+.web-search-toggle input {
+    accent-color:var(--accent);
+    width:15px;
+    height:15px;
+    cursor:pointer;
+}
+.web-search-toggle:has(input:checked) {
+    color:var(--accent);
+}
+@media(max-width:520px) {
+    .input-box {
+        flex-wrap:wrap;
+        align-items:center;
+    }
+    .web-search-toggle {
+        order:3;
+        padding:2px 8px 5px;
+        width:100%;
+    }
+    #input {
+        min-width:0;
+    }
+}
+
 #input {
     flex:1;
     min-width:0;
@@ -509,6 +545,11 @@ button:disabled {
                     placeholder="Message 12n0name AI..."
                     autocomplete="off"></textarea>
 
+                <label class="web-search-toggle" title="Search the web with Tavily before answering">
+                    <input type="checkbox" id="webSearchToggle">
+                    <span>Web search</span>
+                </label>
+
                 <button class="stop-btn" id="stopBtn" onclick="stopGeneration()">■</button>
                 <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
             </div>
@@ -557,6 +598,7 @@ const input = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
 const stopBtn = document.getElementById("stopBtn");
 const serverStatus = document.getElementById("serverStatus");
+const webSearchToggle = document.getElementById("webSearchToggle");
 
 /* =========================================
    SERVER STATUS
@@ -887,7 +929,8 @@ async function sendMessage() {
                 messages: conversation,
                 temperature: 0.7,
                 max_tokens: 2048,
-                stream: false
+                stream: false,
+                web_search: Boolean(webSearchToggle && webSearchToggle.checked)
             }),
             signal: controller.signal
         });
@@ -899,6 +942,14 @@ async function sendMessage() {
 
             if (response.status === 401 || response.status === 403) {
                 throw new Error("BACKEND_AUTH_ERROR");
+            }
+
+            if (response.status === 429) {
+                throw new Error("WEB_SEARCH_LIMIT");
+            }
+
+            if (response.status === 503 && webSearchToggle && webSearchToggle.checked) {
+                throw new Error("WEB_SEARCH_NOT_CONFIGURED");
             }
 
             throw new Error("HTTP_" + response.status);
@@ -930,6 +981,12 @@ async function sendMessage() {
         } else if (error.message === "EMPTY_MODEL_RESPONSE") {
             aiBubble.textContent =
                 "The model returned an empty response. Check the llama.cpp generation logs.";
+        } else if (error.message === "WEB_SEARCH_LIMIT") {
+            aiBubble.textContent =
+                "Web search is temporarily unavailable because the search service reported a usage or rate limit. Try again later or check your Tavily account.";
+        } else if (error.message === "WEB_SEARCH_NOT_CONFIGURED") {
+            aiBubble.textContent =
+                "Web search is not configured on the server. Check that TAVILY_API_KEY is available to the Python proxy, then restart the proxy.";
         } else {
             aiBubble.textContent =
                 "Chat request failed: " + error.message;
