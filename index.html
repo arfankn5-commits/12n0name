@@ -46,8 +46,6 @@ body {
 button,textarea {font:inherit}
 button {color:inherit;cursor:pointer}
 
-/* APPLICATION */
-
 .app {
     display:flex;
     width:100%;
@@ -70,12 +68,8 @@ button {color:inherit;cursor:pointer}
     display:flex;
     flex-direction:column;
     overflow:hidden;
-    transition:
-        width .25s ease,
-        min-width .25s ease,
-        flex-basis .25s ease,
-        padding .25s ease,
-        transform .25s ease;
+    transition:width .25s ease,min-width .25s ease,
+    flex-basis .25s ease,padding .25s ease,transform .25s ease;
 }
 
 .sidebar.closed {
@@ -290,7 +284,7 @@ button {color:inherit;cursor:pointer}
     letter-spacing:.5px;
 }
 
-.message-body {white-space:pre-wrap}
+.message-body {white-space:normal}
 
 .message-body a {
     color:var(--accent);
@@ -298,41 +292,90 @@ button {color:inherit;cursor:pointer}
     overflow-wrap:anywhere;
 }
 
-.message-body code {
-    background:var(--hover);
-    padding:2px 5px;
-    border-radius:5px;
-    font-family:Consolas,monospace;
-}
-
-.message-body pre {
-    background:var(--surface);
-    border:1px solid var(--border);
-    padding:13px;
-    border-radius:9px;
-    overflow-x:auto;
-}
-
-.message-body pre code {
-    background:transparent;
-    padding:0;
-}
-
+.message-body p {margin:9px 0}
+.message-body h1,.message-body h2,.message-body h3 {line-height:1.3}
+.message-body ul,.message-body ol {padding-left:24px}
 .message-body blockquote {
     border-left:3px solid var(--accent);
     padding-left:12px;
     color:var(--muted);
 }
 
-.message-actions {margin-top:10px}
+/* INLINE CODE */
 
-.copy-button {
-    padding:5px 9px;
-    background:transparent;
+.message-body code {
+    background:var(--hover);
+    padding:2px 5px;
+    border-radius:5px;
+    font-family:Consolas,monospace;
+    font-size:.92em;
+}
+
+/* CODE BLOCKS */
+
+.code-container {
+    position:relative;
+    margin:14px 0;
     border:1px solid var(--border);
-    border-radius:7px;
+    border-radius:11px;
+    background:var(--surface);
+    overflow:hidden;
+}
+
+.code-header {
+    min-height:39px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:5px 10px;
+    background:var(--hover);
+    border-bottom:1px solid var(--border);
+}
+
+.code-language {
     color:var(--muted);
     font-size:11px;
+    font-weight:600;
+    text-transform:lowercase;
+}
+
+.code-copy {
+    padding:6px 11px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    background:var(--surface);
+    color:var(--text);
+    font-size:11px;
+    transition:background .15s;
+}
+
+.code-copy:hover {
+    background:var(--accent);
+    color:white;
+}
+
+.code-copy.copied {
+    color:#37c878;
+    border-color:#37c878;
+}
+
+.code-container pre {
+    margin:0;
+    padding:15px;
+    overflow-x:auto;
+    white-space:pre;
+    line-height:1.55;
+    tab-size:4;
+}
+
+.code-container pre code {
+    display:block;
+    padding:0;
+    background:transparent;
+    border-radius:0;
+    color:var(--text);
+    font-size:13px;
+    white-space:pre;
 }
 
 /* INPUT */
@@ -475,6 +518,16 @@ button {color:inherit;cursor:pointer}
     .welcome h1 {font-size:30px}
     .message.user {max-width:92%}
     .token-label {display:none}
+    .code-container pre {padding:12px}
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        transition:none !important;
+        scroll-behavior:auto !important;
+    }
 }
 </style>
 </head>
@@ -512,7 +565,7 @@ button {color:inherit;cursor:pointer}
         <button class="side-button" id="themeButton">☼ Change theme</button>
 
         <div class="server-detail">
-            12n0name AI v6.2<br>
+            12n0name AI v6.3<br>
             Local AI · llama.cpp
         </div>
 
@@ -626,7 +679,7 @@ let conversation = [];
 let controller = null;
 let isGenerating = false;
 
-/* SIDEBAR FIX */
+/* SIDEBAR */
 
 function closeSidebar() {
     if (window.innerWidth <= 700) {
@@ -727,20 +780,45 @@ function escapeHTML(value) {
     })[char]);
 }
 
-/* MARKDOWN */
+/* MARKDOWN RENDERER */
 
 function renderMarkdown(text) {
     let source = escapeHTML(text);
     const codeBlocks = [];
 
-    source = source.replace(/```([\s\S]*?)```/g,(_,code)=>{
-        const index = codeBlocks.length;
-        codeBlocks.push("<pre><code>"+code.trim()+"</code></pre>");
-        return "%%CODE"+index+"%%";
-    });
+    // Extract fenced code before processing other Markdown.
+    source = source.replace(
+        /```([^\n`]*)\n?([\s\S]*?)```/g,
+        (_,language,code)=>{
+            const index = codeBlocks.length;
+            const lang = language.trim() || "code";
+            const safeCode = code.replace(/\n+$/,"");
 
-    source = source.replace(/`([^`\n]+)`/g,"<code>$1</code>");
+            codeBlocks.push(`
+                <div class="code-container">
+                    <div class="code-header">
+                        <span class="code-language">${lang}</span>
+                        <button class="code-copy"
+                                type="button"
+                                data-code-index="${index}">
+                            Copy
+                        </button>
+                    </div>
+                    <pre><code>${safeCode}</code></pre>
+                </div>
+            `);
 
+            return `%%CODE${index}%%`;
+        }
+    );
+
+    // Inline code.
+    source = source.replace(
+        /`([^`\n]+)`/g,
+        "<code>$1</code>"
+    );
+
+    // Markdown links.
     source = source.replace(
         /\[([^\]]+)\]\((https?:\/\/[^\s)<>]+)\)/gi,
         (_,label,rawURL)=>{
@@ -750,20 +828,27 @@ function renderMarkdown(text) {
 
                 return '<a href="'+escapeHTML(url.href)+
                 '" target="_blank" rel="noopener noreferrer">'+label+'</a>';
-            } catch {return label;}
+            } catch {
+                return label;
+            }
         }
     );
 
+    // Headings.
     source = source.replace(/^### (.+)$/gm,"<h3>$1</h3>");
     source = source.replace(/^## (.+)$/gm,"<h2>$1</h2>");
     source = source.replace(/^# (.+)$/gm,"<h1>$1</h1>");
+
+    // Bold and italic.
     source = source.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
     source = source.replace(/\*(.+?)\*/g,"<em>$1</em>");
 
+    // Automatic URLs.
     source = source.replace(
         /(^|[\s(])(https?:\/\/[^\s<>]+)/g,
         (match,prefix,rawURL)=>{
             const cleanURL = rawURL.replace(/[.,!?;:]+$/,"");
+
             try {
                 const url = new URL(cleanURL);
                 if(!["http:","https:"].includes(url.protocol)) return match;
@@ -771,16 +856,69 @@ function renderMarkdown(text) {
                 return prefix+'<a href="'+escapeHTML(url.href)+
                 '" target="_blank" rel="noopener noreferrer">'+
                 escapeHTML(cleanURL)+'</a>'+rawURL.slice(cleanURL.length);
-            } catch {return match;}
+            } catch {
+                return match;
+            }
         }
     );
 
+    // Restore code blocks.
     source = source.replace(/%%CODE(\d+)%%/g,(_,index)=>{
         return codeBlocks[Number(index)] || "";
     });
 
+    // Preserve ordinary line breaks.
     return source.replace(/\n/g,"<br>");
 }
+
+/* CODE BLOCK COPY */
+
+async function copyCode(button) {
+    const index = Number(button.dataset.codeIndex);
+    const blocks = button.closest(".message-body")
+        .querySelectorAll(".code-container");
+
+    const block = blocks[index];
+    const code = block?.querySelector("pre code");
+
+    if(!code) return;
+
+    const text = code.textContent;
+
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch(error) {
+        // Fallback for browsers without Clipboard API access.
+        const temporary = document.createElement("textarea");
+        temporary.value = text;
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.appendChild(temporary);
+        temporary.select();
+
+        const success = document.execCommand("copy");
+        temporary.remove();
+
+        if(!success) {
+            button.textContent = "Copy failed";
+            return;
+        }
+    }
+
+    button.textContent = "Copied!";
+    button.classList.add("copied");
+
+    setTimeout(()=>{
+        button.textContent = "Copy";
+        button.classList.remove("copied");
+    },1500);
+}
+
+// Event delegation: works for code blocks added later.
+chatContent.addEventListener("click",event=>{
+    const button = event.target.closest(".code-copy");
+    if(button) copyCode(button);
+});
 
 /* DISPLAY MESSAGES */
 
@@ -807,30 +945,8 @@ function addMessage(role,content) {
     body.innerHTML = renderMarkdown(content);
 
     message.append(label,body);
-
-    if(role==="assistant") {
-        const actions = document.createElement("div");
-        actions.className = "message-actions";
-
-        const copy = document.createElement("button");
-        copy.className = "copy-button";
-        copy.textContent = "Copy";
-
-        copy.addEventListener("click",async()=>{
-            try {
-                await navigator.clipboard.writeText(content);
-                copy.textContent = "Copied";
-                setTimeout(()=>copy.textContent="Copy",1200);
-            } catch {
-                copy.textContent = "Copy failed";
-            }
-        });
-
-        actions.appendChild(copy);
-        message.appendChild(actions);
-    }
-
     chatContent.appendChild(message);
+
     scrollBottom();
     return body;
 }
