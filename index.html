@@ -354,11 +354,6 @@ button {color:inherit;cursor:pointer}
     color:white;
 }
 
-.code-copy.copied {
-    color:#37c878;
-    border-color:#37c878;
-}
-
 .code-container pre {
     margin:0;
     padding:15px;
@@ -565,7 +560,7 @@ button {color:inherit;cursor:pointer}
         <button class="side-button" id="themeButton">☼ Change theme</button>
 
         <div class="server-detail">
-            12n0name AI v6.3<br>
+            12n0name AI v6.4<br>
             Local AI · llama.cpp
         </div>
 
@@ -862,62 +857,85 @@ function renderMarkdown(text) {
         }
     );
 
-    // Restore code blocks.
+    // Convert normal text line breaks first.
+    source = source.replace(/\n/g,"<br>");
+
+    // Restore code blocks AFTER line-break conversion.
+    // This preserves the original code formatting.
     source = source.replace(/%%CODE(\d+)%%/g,(_,index)=>{
         return codeBlocks[Number(index)] || "";
     });
 
-    // Preserve ordinary line breaks.
-    return source.replace(/\n/g,"<br>");
+    return source;
 }
 
 /* CODE BLOCK COPY */
 
 async function copyCode(button) {
-    const index = Number(button.dataset.codeIndex);
-    const blocks = button.closest(".message-body")
-        .querySelectorAll(".code-container");
-
-    const block = blocks[index];
+    const block = button.closest(".code-container");
     const code = block?.querySelector("pre code");
 
-    if(!code) return;
-
-    const text = code.textContent;
-
-    try {
-        await navigator.clipboard.writeText(text);
-    } catch(error) {
-        // Fallback for browsers without Clipboard API access.
-        const temporary = document.createElement("textarea");
-        temporary.value = text;
-        temporary.style.position = "fixed";
-        temporary.style.opacity = "0";
-        document.body.appendChild(temporary);
-        temporary.select();
-
-        const success = document.execCommand("copy");
-        temporary.remove();
-
-        if(!success) {
-            button.textContent = "Copy failed";
-            return;
-        }
+    if (!code) {
+        console.error("Code block not found.");
+        return;
     }
 
-    button.textContent = "Copied!";
-    button.classList.add("copied");
+    const text = code.textContent;
+    let copied = false;
 
-    setTimeout(()=>{
-        button.textContent = "Copy";
-        button.classList.remove("copied");
-    },1500);
+    // Method 1: Modern Clipboard API.
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+        }
+    } catch (error) {
+        copied = false;
+    }
+
+    // Method 2: Legacy clipboard fallback.
+    if (!copied) {
+        const temporary = document.createElement("textarea");
+
+        temporary.value = text;
+        temporary.setAttribute("readonly", "");
+
+        temporary.style.position = "fixed";
+        temporary.style.left = "-9999px";
+        temporary.style.top = "0";
+        temporary.style.opacity = "0";
+
+        document.body.appendChild(temporary);
+
+        temporary.focus();
+        temporary.select();
+        temporary.setSelectionRange(0, temporary.value.length);
+
+        try {
+            copied = document.execCommand("copy");
+        } catch (error) {
+            copied = false;
+        }
+
+        temporary.remove();
+    }
+
+    // Button always displays Copy.
+    button.textContent = "Copy";
+    button.classList.remove("copied");
+
+    if (!copied) {
+        console.error("Clipboard copy failed.");
+    }
 }
 
-// Event delegation: works for code blocks added later.
-chatContent.addEventListener("click",event=>{
+// Event delegation for dynamically generated code blocks.
+chatContent.addEventListener("click", event => {
     const button = event.target.closest(".code-copy");
-    if(button) copyCode(button);
+
+    if (button) {
+        copyCode(button);
+    }
 });
 
 /* DISPLAY MESSAGES */
