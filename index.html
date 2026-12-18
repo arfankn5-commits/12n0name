@@ -36,6 +36,7 @@ body.light {
 body {
     margin:0;
     height:100vh;
+    height:100dvh;
     overflow:hidden;
     background:var(--bg);
     color:var(--text);
@@ -45,25 +46,50 @@ body {
 button,textarea {font:inherit}
 button {color:inherit;cursor:pointer}
 
+/* APPLICATION */
+
 .app {
     display:flex;
+    width:100%;
     height:100vh;
+    height:100dvh;
 }
 
 /* SIDEBAR */
 
 .sidebar {
+    position:relative;
+    z-index:30;
+    flex:0 0 270px;
     width:270px;
     min-width:270px;
-    height:100vh;
+    height:100%;
     padding:18px;
     background:var(--sidebar);
     border-right:1px solid var(--border);
     display:flex;
     flex-direction:column;
+    overflow:hidden;
+    transition:
+        width .25s ease,
+        min-width .25s ease,
+        flex-basis .25s ease,
+        padding .25s ease,
+        transform .25s ease;
+}
+
+.sidebar.closed {
+    flex-basis:0;
+    width:0;
+    min-width:0;
+    padding-left:0;
+    padding-right:0;
+    border-right:0;
 }
 
 .brand-row {
+    width:100%;
+    min-width:230px;
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -74,6 +100,7 @@ button {color:inherit;cursor:pointer}
 .brand {
     font-size:20px;
     font-weight:700;
+    white-space:nowrap;
 }
 
 .brand span {color:var(--accent)}
@@ -82,14 +109,14 @@ button {color:inherit;cursor:pointer}
     display:flex !important;
     align-items:center;
     justify-content:center;
-    width:38px;
-    height:38px;
-    min-width:38px;
+    flex-shrink:0;
+    width:40px;
+    height:40px;
     border:1px solid var(--border);
     border-radius:10px;
     background:var(--hover);
     color:var(--text);
-    font-size:25px;
+    font-size:26px;
     font-weight:bold;
     line-height:1;
 }
@@ -101,6 +128,7 @@ button {color:inherit;cursor:pointer}
 
 .side-button {
     width:100%;
+    min-width:230px;
     padding:12px;
     margin-bottom:9px;
     text-align:left;
@@ -113,6 +141,7 @@ button {color:inherit;cursor:pointer}
 
 .sidebar-bottom {
     margin-top:auto;
+    min-width:230px;
     display:flex;
     flex-direction:column;
     gap:10px;
@@ -138,6 +167,7 @@ button {color:inherit;cursor:pointer}
     height:9px;
     border-radius:50%;
     background:#e1a43b;
+    flex-shrink:0;
 }
 
 .status-dot.online {background:#37c878}
@@ -150,12 +180,12 @@ button {color:inherit;cursor:pointer}
     overflow-wrap:anywhere;
 }
 
-/* MAIN */
+/* TOPBAR */
 
 .main {
     flex:1;
     min-width:0;
-    height:100vh;
+    height:100%;
     display:flex;
     flex-direction:column;
 }
@@ -170,7 +200,16 @@ button {color:inherit;cursor:pointer}
     border-bottom:1px solid var(--border);
 }
 
+.top-left {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
 .top-button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
     height:38px;
     min-width:38px;
     padding:0 11px;
@@ -181,8 +220,13 @@ button {color:inherit;cursor:pointer}
 
 .top-button:hover {background:var(--hover)}
 
+#openSidebar {display:inline-flex}
+
+/* CHAT */
+
 .chat-area {
     flex:1;
+    min-height:0;
     overflow-y:auto;
     padding:25px;
 }
@@ -293,9 +337,7 @@ button {color:inherit;cursor:pointer}
 
 /* INPUT */
 
-.input-section {
-    padding:12px 20px 18px;
-}
+.input-section {padding:12px 20px 18px}
 
 .input-container {
     max-width:850px;
@@ -362,6 +404,11 @@ button {color:inherit;cursor:pointer}
     font-size:20px;
 }
 
+.send-button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
 .stop-button {
     display:none;
     height:40px;
@@ -378,20 +425,23 @@ button {color:inherit;cursor:pointer}
     font-size:10px;
 }
 
-/* DESKTOP ONLY */
+/* MOBILE */
 
-.mobile-menu,.overlay {display:none}
+.overlay {display:none}
 
 @media(max-width:700px) {
     .sidebar {
         position:fixed;
-        z-index:30;
         left:0;
         top:0;
         bottom:0;
+        height:100dvh;
+        width:min(290px,85vw);
+        min-width:0;
+        flex:0 0 min(290px,85vw);
         transform:translateX(-105%);
-        transition:transform .2s ease;
         box-shadow:none;
+        transition:transform .25s ease;
     }
 
     .sidebar.open {
@@ -399,7 +449,17 @@ button {color:inherit;cursor:pointer}
         box-shadow:10px 0 40px #0006;
     }
 
-    .mobile-menu {display:inline-block}
+    .sidebar.closed {
+        width:min(290px,85vw);
+        min-width:0;
+        flex-basis:min(290px,85vw);
+        padding:18px;
+        border-right:1px solid var(--border);
+    }
+
+    .sidebar.closed:not(.open) {
+        transform:translateX(-105%);
+    }
 
     .overlay.show {
         display:block;
@@ -409,10 +469,12 @@ button {color:inherit;cursor:pointer}
         z-index:20;
     }
 
+    .topbar {padding:0 12px}
     .chat-area {padding:15px 12px}
     .input-section {padding:8px 10px 12px}
     .welcome h1 {font-size:30px}
     .message.user {max-width:92%}
+    .token-label {display:none}
 }
 </style>
 </head>
@@ -425,11 +487,11 @@ button {color:inherit;cursor:pointer}
 
     <div class="brand-row">
         <div class="brand">12n0name <span>AI</span></div>
-
         <button class="close-sidebar"
                 id="closeSidebar"
                 type="button"
-                aria-label="Close sidebar">×</button>
+                aria-label="Close sidebar"
+                title="Close sidebar">×</button>
     </div>
 
     <button class="side-button" id="newChatButton">＋ New chat</button>
@@ -450,7 +512,7 @@ button {color:inherit;cursor:pointer}
         <button class="side-button" id="themeButton">☼ Change theme</button>
 
         <div class="server-detail">
-            12n0name AI v6.1<br>
+            12n0name AI v6.2<br>
             Local AI · llama.cpp
         </div>
 
@@ -462,12 +524,19 @@ button {color:inherit;cursor:pointer}
 <main class="main">
 
 <header class="topbar">
-    <div style="display:flex;align-items:center;gap:12px">
-        <button class="top-button mobile-menu" id="openSidebar">☰</button>
+    <div class="top-left">
+        <button class="top-button"
+                id="openSidebar"
+                type="button"
+                title="Open sidebar"
+                aria-label="Open sidebar">☰</button>
         <strong>12n0name AI</strong>
     </div>
 
-    <button class="top-button" id="refreshStatus">↻</button>
+    <button class="top-button"
+            id="refreshStatus"
+            type="button"
+            title="Refresh server status">↻</button>
 </header>
 
 <section class="chat-area" id="chatArea">
@@ -480,7 +549,6 @@ button {color:inherit;cursor:pointer}
 </section>
 
 <section class="input-section">
-
     <div class="input-container">
 
         <textarea id="messageInput"
@@ -509,7 +577,6 @@ button {color:inherit;cursor:pointer}
     <div class="footer-note">
         AI can make mistakes. Verify important information.
     </div>
-
 </section>
 
 </main>
@@ -517,6 +584,8 @@ button {color:inherit;cursor:pointer}
 
 <script>
 "use strict";
+
+/* CONFIGURATION */
 
 const HEALTH_URL =
 "https://desktop-1dmcset.tail77d397.ts.net/health";
@@ -542,6 +611,8 @@ You are 12n0name AI, a helpful and accurate assistant.
 - Use web search results carefully and cite sources.
 `;
 
+/* ELEMENTS */
+
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
 const chatArea = document.getElementById("chatArea");
@@ -555,16 +626,25 @@ let conversation = [];
 let controller = null;
 let isGenerating = false;
 
-/* SIDEBAR */
+/* SIDEBAR FIX */
 
 function closeSidebar() {
-    sidebar.classList.remove("open");
-    overlay.classList.remove("show");
+    if (window.innerWidth <= 700) {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    } else {
+        sidebar.classList.add("closed");
+    }
 }
 
 function openSidebar() {
-    sidebar.classList.add("open");
-    overlay.classList.add("show");
+    if (window.innerWidth <= 700) {
+        sidebar.classList.remove("closed");
+        sidebar.classList.add("open");
+        overlay.classList.add("show");
+    } else {
+        sidebar.classList.remove("closed");
+    }
 }
 
 document.getElementById("closeSidebar")
@@ -574,6 +654,15 @@ document.getElementById("openSidebar")
 .addEventListener("click", openSidebar);
 
 overlay.addEventListener("click", closeSidebar);
+
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 700) {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    } else {
+        sidebar.classList.remove("closed");
+    }
+});
 
 /* SERVER STATUS */
 
@@ -626,7 +715,7 @@ document.getElementById("themeButton")
     document.body.classList.toggle("light");
 });
 
-/* SAFE MARKDOWN */
+/* HTML ESCAPING */
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g,char=>({
@@ -637,6 +726,8 @@ function escapeHTML(value) {
         "'":"&#39;"
     })[char]);
 }
+
+/* MARKDOWN */
 
 function renderMarkdown(text) {
     let source = escapeHTML(text);
@@ -659,7 +750,7 @@ function renderMarkdown(text) {
 
                 return '<a href="'+escapeHTML(url.href)+
                 '" target="_blank" rel="noopener noreferrer">'+label+'</a>';
-            } catch { return label; }
+            } catch {return label;}
         }
     );
 
@@ -669,18 +760,20 @@ function renderMarkdown(text) {
     source = source.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
     source = source.replace(/\*(.+?)\*/g,"<em>$1</em>");
 
-    source = source.replace(/(^|[\s(])(https?:\/\/[^\s<>]+)/g,
-    (match,prefix,rawURL)=>{
-        const cleanURL = rawURL.replace(/[.,!?;:]+$/,"");
-        try {
-            const url = new URL(cleanURL);
-            if(!["http:","https:"].includes(url.protocol)) return match;
+    source = source.replace(
+        /(^|[\s(])(https?:\/\/[^\s<>]+)/g,
+        (match,prefix,rawURL)=>{
+            const cleanURL = rawURL.replace(/[.,!?;:]+$/,"");
+            try {
+                const url = new URL(cleanURL);
+                if(!["http:","https:"].includes(url.protocol)) return match;
 
-            return prefix+'<a href="'+escapeHTML(url.href)+
-            '" target="_blank" rel="noopener noreferrer">'+
-            escapeHTML(cleanURL)+'</a>'+rawURL.slice(cleanURL.length);
-        } catch {return match;}
-    });
+                return prefix+'<a href="'+escapeHTML(url.href)+
+                '" target="_blank" rel="noopener noreferrer">'+
+                escapeHTML(cleanURL)+'</a>'+rawURL.slice(cleanURL.length);
+            } catch {return match;}
+        }
+    );
 
     source = source.replace(/%%CODE(\d+)%%/g,(_,index)=>{
         return codeBlocks[Number(index)] || "";
@@ -689,7 +782,7 @@ function renderMarkdown(text) {
     return source.replace(/\n/g,"<br>");
 }
 
-/* MESSAGE DISPLAY */
+/* DISPLAY MESSAGES */
 
 function removeWelcome() {
     document.getElementById("welcome")?.remove();
@@ -769,7 +862,7 @@ document.getElementById("clearButton")
 function setGenerating(value) {
     isGenerating = value;
     sendButton.disabled = value;
-    sendButton.style.display = value ? "none" : "inline-block";
+    sendButton.style.display = value ? "none" : "inline-flex";
     stopButton.style.display = value ? "inline-block" : "none";
 }
 
@@ -779,7 +872,7 @@ function stopGeneration() {
     setGenerating(false);
 }
 
-/* CHAT */
+/* CHAT REQUEST */
 
 async function sendMessage() {
     const text = messageInput.value.trim();
@@ -831,7 +924,6 @@ async function sendMessage() {
         }
 
         assistantBody.innerHTML = renderMarkdown(answer);
-
         conversation.push({role:"assistant",content:answer});
         scrollBottom();
 
