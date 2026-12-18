@@ -588,7 +588,7 @@ async function checkServerStatus() {
 
         const data = await response.json();
 
-        if (data.status !== "ok") {
+        if (data.status !== "proxy_online" && data.status !== "ok") {
             throw new Error("Server unhealthy");
         }
 
