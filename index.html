@@ -8,1017 +8,1244 @@
 
 <style>
 :root {
-    --bg:#0b0d10;
-    --sidebar:#111318;
-    --surface:#171a20;
-    --hover:#22262e;
-    --border:#2a2e36;
-    --text:#f2f4f7;
-    --muted:#9aa0aa;
-    --accent:#00e5ff;
-    --accent2:#8b5cf6;
-    --danger:#ff4d67;
-    --success:#35d07f;
-    --warning:#f0b44d;
+    --bg: #0b0d10;
+    --sidebar: #111318;
+    --surface: #171a20;
+    --hover: #22262e;
+    --border: #292e38;
+    --text: #edf0f5;
+    --muted: #9299a7;
+    --accent: #69aaff;
+    --user: #202936;
+    --assistant: #14171d;
+    --success: #35c779;
+    --danger: #ff6262;
 }
 
-.light {
-    --bg:#f5f7fa;
-    --sidebar:#fff;
-    --surface:#fff;
-    --hover:#eef1f5;
-    --border:#d9dde5;
-    --text:#17191d;
-    --muted:#6b7280;
+body.light {
+    --bg: #f5f6f8;
+    --sidebar: #ffffff;
+    --surface: #ffffff;
+    --hover: #edf0f4;
+    --border: #dfe3e9;
+    --text: #171a20;
+    --muted: #737b89;
+    --accent: #176ed1;
+    --user: #e7effa;
+    --assistant: #ffffff;
+    --success: #159b58;
+    --danger: #dc4545;
 }
 
 * {
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-html,body {
-    width:100%;
-    height:100%;
-    overflow:hidden;
+    box-sizing: border-box;
 }
 
 body {
-    font-family:Arial,Helvetica,sans-serif;
-    background:var(--bg);
-    color:var(--text);
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, Arial, sans-serif;
+}
+
+button, textarea {
+    font: inherit;
 }
 
 button {
-    font-family:inherit;
+    cursor: pointer;
 }
 
 .app {
-    width:100%;
-    height:100dvh;
-    display:flex;
+    display: flex;
+    height: 100vh;
 }
+
+/* SIDEBAR */
 
 .sidebar {
-    width:270px;
-    height:100%;
-    background:var(--sidebar);
-    border-right:1px solid var(--border);
-    position:fixed;
-    left:0;
-    top:0;
-    z-index:1000;
-    padding:18px;
-    transform:translateX(-100%);
-    transition:transform .25s ease;
-    display:flex;
-    flex-direction:column;
-    overflow-y:auto;
+    width: 260px;
+    min-width: 260px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 17px;
+    transition: transform .25s;
 }
 
-.sidebar.open {
-    transform:translateX(0);
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 27px;
 }
 
-.sidebar-close {
-    position:absolute;
-    top:12px;
-    right:12px;
-    width:38px;
-    height:38px;
-    border:0;
-    border-radius:10px;
-    background:transparent;
-    color:var(--text);
-    font-size:28px;
-    cursor:pointer;
-}
-
-.sidebar-close:hover,
-.menu-btn:hover,
-.theme-btn:hover {
-    background:var(--hover);
-}
-
-.logo {
-    height:48px;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-bottom:20px;
-    padding-right:45px;
-}
-
-.logo-icon,.welcome-icon {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:white;
-    font-weight:bold;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-}
-
-.logo-icon {
-    width:38px;
-    height:38px;
-    border-radius:10px;
-}
-
-.logo span {
-    font-size:18px;
-    font-weight:700;
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--accent);
+    color: white;
+    font-weight: 800;
 }
 
 .new-chat {
-    width:100%;
-    padding:12px;
-    border:1px solid var(--border);
-    border-radius:10px;
-    background:var(--surface);
-    color:var(--text);
-    cursor:pointer;
-    font-size:14px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 10px;
+    text-align: left;
+    margin-bottom: 20px;
 }
 
-.new-chat:hover {
-    background:var(--hover);
+.new-chat:hover,
+.sidebar-button:hover {
+    background: var(--hover);
 }
+
+.sidebar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin: 8px 0 12px;
+}
+
+.sidebar-button {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 11px;
+    border-radius: 8px;
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MAIN */
 
 .main {
-    width:100%;
-    height:100%;
-    display:flex;
-    flex-direction:column;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .topbar {
-    height:62px;
-    min-height:62px;
-    border-bottom:1px solid var(--border);
-    display:flex;
-    align-items:center;
-    padding:0 18px;
-    background:var(--bg);
+    height: 58px;
+    min-height: 58px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
 }
 
-.menu-btn,.theme-btn {
-    width:40px;
-    height:40px;
-    border:0;
-    border-radius:10px;
-    background:transparent;
-    color:var(--text);
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 13px;
 }
 
-.menu-btn {
-    font-size:24px;
+.topbar-title {
+    font-size: 14px;
+    font-weight: 650;
 }
 
-.title {
-    margin-left:8px;
-    font-size:17px;
-    font-weight:700;
+.icon-button {
+    border: 0;
+    color: var(--text);
+    background: transparent;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.icon-button:hover {
+    background: var(--hover);
 }
 
 .status {
-    margin-left:14px;
-    font-size:12px;
-    display:flex;
-    align-items:center;
-    gap:6px;
-    color:var(--warning);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
 
-.status::before {
-    content:"";
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    background:currentColor;
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
 }
 
-.status[data-state="online"] {
-    color:var(--success);
+.status.online .status-dot {
+    background: var(--success);
 }
 
-.status[data-state="offline"] {
-    color:var(--danger);
+.status.offline .status-dot {
+    background: var(--danger);
 }
 
-.status[data-state="checking"] {
-    color:var(--warning);
+.status.connecting .status-dot {
+    background: #e6b44b;
 }
 
-.theme-btn {
-    margin-left:auto;
-    font-size:19px;
+/* CHAT */
+
+.chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px 18px;
+    scroll-behavior: smooth;
 }
 
-.chat {
-    flex:1;
-    overflow-y:auto;
-    padding:25px 15px 120px;
-    scroll-behavior:smooth;
-}
-
-.chat-inner {
-    width:100%;
-    max-width:850px;
-    margin:auto;
+.chat-container {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
 }
 
 .welcome {
-    min-height:calc(100dvh - 210px);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
+    min-height: 55vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }
 
-.welcome-icon {
-    width:70px;
-    height:70px;
-    border-radius:20px;
-    font-size:24px;
-    margin-bottom:20px;
+.welcome-logo {
+    width: 65px;
+    height: 65px;
+    border-radius: 19px;
+    background: var(--accent);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 20px;
 }
 
 .welcome h1 {
-    font-size:28px;
-    margin-bottom:10px;
+    font-size: 28px;
+    margin: 0 0 10px;
 }
 
 .welcome p {
-    color:var(--muted);
-    max-width:500px;
-    line-height:1.5;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
 }
 
 .message {
-    margin-bottom:25px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
 }
 
 .message.user {
-    display:flex;
-    justify-content:flex-end;
+    align-items: flex-end;
 }
 
-.message.ai {
-    display:flex;
-    justify-content:flex-start;
+.message.assistant {
+    align-items: flex-start;
 }
 
-.bubble {
-    max-width:85%;
-    padding:13px 15px;
-    border-radius:15px;
-    line-height:1.6;
-    overflow-wrap:anywhere;
+.message-role {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .5px;
 }
 
-.user .bubble {
-    background:var(--accent);
-    color:#001014;
-    border-bottom-right-radius:4px;
+.message-content {
+    max-width: 90%;
+    padding: 13px 16px;
+    border-radius: 13px;
+    background: var(--assistant);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    user-select: text;
 }
 
-.ai .bubble {
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-bottom-left-radius:4px;
+.user .message-content {
+    background: var(--user);
 }
 
-.ai .bubble h1,.ai .bubble h2,.ai .bubble h3 {
-    margin:12px 0 8px;
+.message-content p {
+    margin: 0 0 10px;
 }
 
-.ai .bubble p {
-    margin:5px 0;
+.message-content p:last-child {
+    margin-bottom: 0;
 }
 
-.ai .bubble code:not(pre code) {
-    background:var(--hover);
-    padding:2px 5px;
-    border-radius:4px;
+.message-content ul,
+.message-content ol {
+    padding-left: 22px;
 }
 
-.code-wrapper {
-    margin:12px 0;
-    border:1px solid var(--border);
-    border-radius:10px;
-    overflow:hidden;
-    background:#0d0f12;
+.message-content pre {
+    background: #090b0f;
+    color: #e7edf7;
+    padding: 14px;
+    border-radius: 9px;
+    overflow-x: auto;
+    white-space: pre;
 }
 
-.code-header {
-    height:38px;
-    display:flex;
-    align-items:center;
-    justify-content:flex-end;
-    padding:0 8px;
-    border-bottom:1px solid #252932;
+.message-content code {
+    font-family: Consolas, monospace;
+    font-size: 13px;
 }
 
-.copy-btn {
-    border:0;
-    border-radius:7px;
-    padding:6px 10px;
-    background:#22262e;
-    color:#ddd;
-    cursor:pointer;
-    font-size:12px;
+.message-content :not(pre) > code {
+    background: var(--hover);
+    padding: 2px 5px;
+    border-radius: 4px;
 }
 
-.code-wrapper pre {
-    margin:0;
-    padding:14px;
-    overflow-x:auto;
-    color:#e7e7e7;
-    font-family:Consolas,Monaco,monospace;
-    font-size:13px;
-    line-height:1.5;
-    white-space:pre-wrap;
+/* LINKS */
+
+.message-content a {
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    user-select: text;
+    overflow-wrap: anywhere;
 }
 
-.input-area {
-    position:fixed;
-    left:0;
-    right:0;
-    bottom:0;
-    padding:14px;
-    background:linear-gradient(transparent,var(--bg) 25%);
+.message-content a:hover {
+    opacity: .8;
 }
 
-.input-box {
-    width:100%;
-    max-width:850px;
-    margin:auto;
-    min-height:54px;
-    display:flex;
-    align-items:flex-end;
-    gap:8px;
-    padding:7px;
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:14px;
+/* COMPOSER */
+
+.composer-wrapper {
+    padding: 12px 18px 18px;
+    background: var(--bg);
 }
 
-.web-search-toggle {
-    flex-shrink:0;
-    display:flex;
-    align-items:center;
-    gap:6px;
-    padding:0 8px 10px;
-    color:var(--muted);
-    font-size:12px;
-    white-space:nowrap;
-    cursor:pointer;
-    user-select:none;
-}
-.web-search-toggle input {
-    accent-color:var(--accent);
-    width:15px;
-    height:15px;
-    cursor:pointer;
-}
-.web-search-toggle:has(input:checked) {
-    color:var(--accent);
-}
-@media(max-width:520px) {
-    .input-box {
-        flex-wrap:wrap;
-        align-items:center;
-    }
-    .web-search-toggle {
-        order:3;
-        padding:2px 8px 5px;
-        width:100%;
-    }
-    #input {
-        min-width:0;
-    }
+.composer {
+    max-width: 850px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 15px;
+    padding: 12px;
 }
 
-#input {
-    flex:1;
-    min-width:0;
-    resize:none;
-    max-height:160px;
-    padding:10px;
-    border:0;
-    outline:0;
-    background:transparent;
-    color:var(--text);
-    font-family:inherit;
-    font-size:15px;
+#prompt {
+    width: 100%;
+    min-height: 48px;
+    max-height: 180px;
+    resize: none;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    padding: 7px;
 }
 
-#input::placeholder {
-    color:var(--muted);
+#prompt::placeholder {
+    color: var(--muted);
 }
 
-.send-btn,.stop-btn {
-    width:40px;
-    height:40px;
-    flex-shrink:0;
-    border:0;
-    border-radius:10px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:18px;
+.composer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
 }
 
-.send-btn {
-    background:var(--accent);
-    color:#001014;
+.composer-options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.stop-btn {
-    background:var(--danger);
-    color:white;
-    display:none;
+.search-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
 }
 
-button:disabled {
-    opacity:.5;
-    cursor:not-allowed;
+.search-toggle input {
+    accent-color: var(--accent);
 }
 
-@media(max-width:700px) {
+.send-button {
+    background: var(--accent);
+    border: 0;
+    color: white;
+    border-radius: 9px;
+    padding: 9px 17px;
+    font-weight: 650;
+}
+
+.send-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.send-button:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.stop-button {
+    background: var(--danger);
+    border: 0;
+    color: white;
+    border-radius: 9px;
+    padding: 9px 15px;
+    display: none;
+}
+
+.disclaimer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 10px;
+}
+
+.typing {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 8px 0;
+}
+
+/* MOBILE */
+
+.mobile-menu {
+    display: none;
+}
+
+@media (max-width: 700px) {
     .sidebar {
-        width:280px;
-        max-width:85vw;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .mobile-menu {
+        display: inline-block;
     }
 
     .topbar {
-        padding:0 10px;
+        padding: 0 12px;
     }
 
-    .title {
-        font-size:16px;
+    .chat-area {
+        padding: 20px 12px;
     }
 
-    .status {
-        font-size:11px;
-        margin-left:8px;
-    }
-
-    .chat {
-        padding:20px 10px 115px;
-    }
-
-    .bubble {
-        max-width:92%;
+    .message-content {
+        max-width: 96%;
     }
 
     .welcome h1 {
-        font-size:24px;
+        font-size: 23px;
     }
 
-    .welcome p {
-        font-size:14px;
-        padding:0 15px;
-    }
-
-    .input-area {
-        padding:8px;
-    }
-
-    #input {
-        font-size:16px;
+    .composer-wrapper {
+        padding: 8px;
     }
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
     <aside class="sidebar" id="sidebar">
-        <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close sidebar">×</button>
 
-        <div class="logo">
-            <div class="logo-icon">12</div>
-            <span>12n0name</span>
+        <div class="brand">
+            <div class="brand-icon">12</div>
+            <span>12n0name AI</span>
         </div>
 
-        <button class="new-chat" onclick="newChat()">＋ New chat</button>
+        <button class="new-chat" id="newChatButton">
+            ＋ New chat
+        </button>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <button class="sidebar-button" id="themeButton">
+            ◐ Change appearance
+        </button>
+
+        <button class="sidebar-button" id="clearButton">
+            ↻ Clear conversation
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-footer">
+                12n0name AI<br>
+                Local AI inference
+            </div>
+        </div>
+
     </aside>
 
     <main class="main">
 
         <header class="topbar">
-            <button class="menu-btn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
 
-            <div class="title">12n0name AI</div>
+            <div class="topbar-left">
+                <button class="icon-button mobile-menu"
+                        id="menuButton">☰</button>
 
-            <div class="status" id="serverStatus" data-state="checking">
-                Checking...
+                <span class="topbar-title">12n0name AI</span>
             </div>
 
-            <button class="theme-btn" onclick="toggleTheme()" aria-label="Change theme">◐</button>
-        </header>
-
-        <section class="chat" id="chat">
-            <div class="chat-inner" id="chatInner">
-                <div class="welcome" id="welcome">
-                    <div class="welcome-icon">12</div>
-                    <h1>How can I help you?</h1>
-                    <p>Ask anything and 12n0name AI will respond.</p>
+            <div class="topbar-right">
+                <div class="status connecting" id="serverStatus">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Connecting...</span>
                 </div>
             </div>
+
+        </header>
+
+        <section class="chat-area" id="chatArea">
+
+            <div class="chat-container">
+
+                <div class="welcome" id="welcome">
+
+                    <div class="welcome-logo">12</div>
+
+                    <h1>How can I help you?</h1>
+
+                    <p>
+                        Powered by 12n0name AI
+                    </p>
+
+                </div>
+
+                <div class="messages" id="messages"></div>
+
+            </div>
+
         </section>
 
-        <div class="input-area">
-            <div class="input-box">
+        <footer class="composer-wrapper">
+
+            <div class="composer">
+
                 <textarea
-                    id="input"
-                    rows="1"
+                    id="prompt"
                     placeholder="Message 12n0name AI..."
-                    autocomplete="off"></textarea>
+                    rows="1"
+                ></textarea>
 
-                <label class="web-search-toggle" title="Search the web with Tavily before answering">
-                    <input type="checkbox" id="webSearchToggle">
-                    <span>Web search</span>
-                </label>
+                <div class="composer-bottom">
 
-                <button class="stop-btn" id="stopBtn" onclick="stopGeneration()">■</button>
-                <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+                    <div class="composer-options">
+
+                        <label class="search-toggle">
+                            <input type="checkbox" id="webSearch">
+                            Web search
+                        </label>
+
+                    </div>
+
+                    <div>
+                        <button class="stop-button" id="stopButton">
+                            Stop
+                        </button>
+
+                        <button class="send-button" id="sendButton">
+                            Send ↑
+                        </button>
+                    </div>
+
+                </div>
+
             </div>
-        </div>
+
+            <div class="disclaimer">
+                AI can make mistakes. Verify important information.
+            </div>
+
+        </footer>
 
     </main>
+
 </div>
 
 <script>
-"use strict";
-
-/* =========================================
+/* ==========================================
    CONFIGURATION
-========================================= */
+========================================== */
 
 const HEALTH_URL =
     "https://desktop-1dmcset.tail77d397.ts.net/health";
 
-/*
-  This must point to your secure backend.
-  Do not replace it with the direct Funnel chat URL.
-  Do not place your API key in this frontend.
-*/
 const CHAT_PROXY_URL =
     "https://desktop-1dmcset.tail77d397.ts.net/api/chat";
 
-const STATUS_INTERVAL = 10000;
-const HEALTH_TIMEOUT = 8000;
+const MAX_OUTPUT_TOKENS = 4096;
 
-/* =========================================
+const SYSTEM_PROMPT = `
+You are 12n0name AI.
+
+Be accurate, direct, and concise.
+Normally answer in 2–5 sentences or up to 4 short bullet points.
+Avoid unnecessary introductions and repeated conclusions.
+Give detailed explanations only when requested or genuinely necessary.
+
+Never invent facts, dates, sources, or URLs.
+When web search results are supplied, use those results.
+Cite sources using valid Markdown links with their exact URLs.
+Never fabricate citations.
+If evidence is insufficient, clearly say so.
+`;
+
+/* ==========================================
    STATE
-========================================= */
+========================================== */
 
 let conversation = [];
 let controller = null;
-let generating = false;
+let isGenerating = false;
+let serverOnline = false;
 
-/* =========================================
+/* ==========================================
    ELEMENTS
-========================================= */
+========================================== */
 
-const sidebar = document.getElementById("sidebar");
-const chatInner = document.getElementById("chatInner");
-const chat = document.getElementById("chat");
-const input = document.getElementById("input");
-const sendBtn = document.getElementById("sendBtn");
-const stopBtn = document.getElementById("stopBtn");
-const serverStatus = document.getElementById("serverStatus");
-const webSearchToggle = document.getElementById("webSearchToggle");
+const messagesElement =
+    document.getElementById("messages");
 
-/* =========================================
+const welcomeElement =
+    document.getElementById("welcome");
+
+const chatArea =
+    document.getElementById("chatArea");
+
+const promptInput =
+    document.getElementById("prompt");
+
+const sendButton =
+    document.getElementById("sendButton");
+
+const stopButton =
+    document.getElementById("stopButton");
+
+const statusElement =
+    document.getElementById("serverStatus");
+
+const statusText =
+    document.getElementById("statusText");
+
+const webSearch =
+    document.getElementById("webSearch");
+
+/* ==========================================
    SERVER STATUS
-========================================= */
+========================================== */
 
-async function checkServerStatus() {
-    if (!serverStatus) return;
+function updateStatus(state, text) {
+    statusElement.className = "status " + state;
+    statusText.textContent = text;
+}
 
-    const previousState = serverStatus.dataset.state;
+async function checkServer() {
+    updateStatus("connecting", "Connecting...");
 
-    if (previousState !== "online") {
-        serverStatus.textContent = "Checking...";
-        serverStatus.dataset.state = "checking";
-    }
+    const timeout = new AbortController();
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), HEALTH_TIMEOUT);
+    const timer = setTimeout(
+        () => timeout.abort(),
+        8000
+    );
 
     try {
         const response = await fetch(HEALTH_URL, {
             method: "GET",
             cache: "no-store",
-            signal: controller.signal
+            signal: timeout.signal
         });
 
         if (!response.ok) {
-            throw new Error("HTTP " + response.status);
+            throw new Error("Health check failed: " + response.status);
         }
 
         const data = await response.json();
 
-        if (data.status !== "proxy_online" && data.status !== "ok") {
-            throw new Error("Server unhealthy");
+        if (data.status !== "proxy_online") {
+            throw new Error("Proxy is not online");
         }
 
-        serverStatus.textContent = "Online";
-        serverStatus.dataset.state = "online";
+        serverOnline = true;
+        updateStatus("online", "Online");
 
     } catch (error) {
-        serverStatus.textContent = "Offline";
-        serverStatus.dataset.state = "offline";
+        serverOnline = false;
+        updateStatus("offline", "Offline");
 
     } finally {
         clearTimeout(timer);
     }
 }
 
-checkServerStatus();
-setInterval(checkServerStatus, STATUS_INTERVAL);
+checkServer();
+setInterval(checkServer, 10000);
 
-/* =========================================
-   SIDEBAR
-========================================= */
-
-function toggleSidebar() {
-    sidebar.classList.toggle("open");
-}
-
-function closeSidebar() {
-    sidebar.classList.remove("open");
-}
-
-document.addEventListener("click", event => {
-    const menu = document.querySelector(".menu-btn");
-
-    if (
-        window.innerWidth <= 700 &&
-        sidebar.classList.contains("open") &&
-        !sidebar.contains(event.target) &&
-        !menu.contains(event.target)
-    ) {
-        closeSidebar();
-    }
-});
-
-/* =========================================
-   THEME
-========================================= */
-
-function toggleTheme() {
-    document.body.classList.toggle("light");
-}
-
-/* =========================================
-   NEW CHAT
-========================================= */
-
-function newChat() {
-    if (generating) stopGeneration();
-
-    conversation = [];
-
-    chatInner.innerHTML = `
-        <div class="welcome" id="welcome">
-            <div class="welcome-icon">12</div>
-            <h1>How can I help you?</h1>
-            <p>Ask anything and 12n0name AI will respond.</p>
-        </div>
-    `;
-
-    input.focus();
-    closeSidebar();
-}
-
-/* =========================================
+/* ==========================================
    HTML ESCAPING
-========================================= */
+========================================== */
 
 function escapeHTML(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    return String(value).replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[character];
+    });
 }
 
-/* =========================================
-   INLINE FORMATTING
-========================================= */
+/* ==========================================
+   MARKDOWN LINK SUPPORT
+========================================== */
 
-function formatInline(value) {
-    let safe = escapeHTML(value);
+function renderMarkdownLinks(escapedText) {
 
-    safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
-    safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    safe = safe.replace(/\*(.*?)\*/g, "<em>$1</em>");
+    const linkPattern =
+        /\[([^\]]+)\]\((https?:\/\/[^\s)<>]+)\)/gi;
 
-    return safe;
-}
+    return escapedText.replace(
+        linkPattern,
+        (match, label, url) => {
 
-/* =========================================
-   CODE BLOCKS
-========================================= */
+            try {
+                const parsedURL = new URL(url);
 
-function createCodeBlockHTML(code) {
-    return `
-        <div class="code-wrapper">
-            <div class="code-header">
-                <button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button>
-            </div>
-            <pre>${escapeHTML(code)}</pre>
-        </div>
-    `;
-}
+                if (
+                    parsedURL.protocol !== "https:" &&
+                    parsedURL.protocol !== "http:"
+                ) {
+                    return label;
+                }
 
-async function copyCode(button) {
-    const wrapper = button.closest(".code-wrapper");
-    const code = wrapper?.querySelector("pre")?.innerText ?? "";
+                return (
+                    '<a href="' + url +
+                    '" target="_blank" ' +
+                    'rel="noopener noreferrer">' +
+                    label +
+                    '</a>'
+                );
 
-    try {
-        await navigator.clipboard.writeText(code);
-        button.textContent = "Copied!";
-    } catch {
-        button.textContent = "Copy failed";
-    }
-
-    setTimeout(() => {
-        if (button.isConnected) button.textContent = "Copy";
-    }, 1500);
-}
-
-/* =========================================
-   RESPONSE FORMATTER
-========================================= */
-
-function formatResponse(text) {
-    const lines = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
-
-    let html = "";
-    let codeBuffer = [];
-    let inCode = false;
-
-    for (const line of lines) {
-        const trimmed = line.trim();
-
-        if (trimmed.startsWith("```")) {
-            if (inCode) {
-                html += createCodeBlockHTML(codeBuffer.join("\n"));
-                codeBuffer = [];
-                inCode = false;
-            } else {
-                inCode = true;
+            } catch {
+                return label;
             }
-            continue;
         }
+    );
+}
 
-        if (inCode) {
-            codeBuffer.push(line);
-            continue;
+/* ==========================================
+   BASIC MARKDOWN RENDERER
+========================================== */
+
+function renderMarkdown(rawText) {
+
+    let text = escapeHTML(rawText);
+
+    // Preserve fenced code blocks.
+    const codeBlocks = [];
+
+    text = text.replace(
+        /```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g,
+        (match, language, code) => {
+
+            const index = codeBlocks.length;
+
+            codeBlocks.push(
+                '<pre><code>' + code + '</code></pre>'
+            );
+
+            return "%%CODEBLOCK" + index + "%%";
         }
+    );
 
-        if (!trimmed) {
-            html += "<br>";
-            continue;
-        }
+    // Markdown links.
+    text = renderMarkdownLinks(text);
 
-        if (/^###\s+/.test(line)) {
-            html += `<h3>${formatInline(line.replace(/^###\s+/, ""))}</h3>`;
-            continue;
-        }
+    // Inline code.
+    text = text.replace(
+        /`([^`\n]+)`/g,
+        "<code>$1</code>"
+    );
 
-        if (/^##\s+/.test(line)) {
-            html += `<h2>${formatInline(line.replace(/^##\s+/, ""))}</h2>`;
-            continue;
-        }
+    // Bold and italic.
+    text = text.replace(
+        /\*\*(.*?)\*\*/g,
+        "<strong>$1</strong>"
+    );
 
-        if (/^#\s+/.test(line)) {
-            html += `<h1>${formatInline(line.replace(/^#\s+/, ""))}</h1>`;
-            continue;
-        }
+    text = text.replace(
+        /\*(.*?)\*/g,
+        "<em>$1</em>"
+    );
 
-        if (/^[*-]\s+/.test(line)) {
-            html += `<div style="margin-left:20px;padding:2px 0">• ${formatInline(line.replace(/^[*-]\s+/, ""))}</div>`;
-            continue;
-        }
+    // Headings.
+    text = text.replace(
+        /^### (.+)$/gm,
+        "<h3>$1</h3>"
+    );
 
-        if (/^\d+\.\s+/.test(line)) {
-            html += `<div style="margin-left:20px;padding:2px 0">${formatInline(line)}</div>`;
-            continue;
-        }
+    text = text.replace(
+        /^## (.+)$/gm,
+        "<h2>$1</h2>"
+    );
 
-        if (/^>\s+/.test(line)) {
-            html += `<blockquote style="border-left:3px solid var(--accent);padding-left:10px;margin:6px 0;color:var(--muted)">${formatInline(line.replace(/^>\s+/, ""))}</blockquote>`;
-            continue;
-        }
+    text = text.replace(
+        /^# (.+)$/gm,
+        "<h2>$1</h2>"
+    );
 
-        if (/^(---|\*\*\*|___)$/.test(trimmed)) {
-            html += '<hr style="border:0;border-top:1px solid var(--border);margin:12px 0">';
-            continue;
-        }
+    // Unordered lists.
+    text = text.replace(
+        /^(?:- |\* )(.*)$/gm,
+        "<li>$1</li>"
+    );
 
-        html += `<div>${formatInline(line)}</div>`;
+    text = text.replace(
+        /(?:<li>.*<\/li>\n?)+/g,
+        match => "<ul>" + match + "</ul>"
+    );
+
+    // Paragraphs and line breaks.
+    text = text
+        .split(/\n{2,}/)
+        .map(block => {
+
+            if (
+                block.startsWith("<h") ||
+                block.startsWith("<ul>") ||
+                block.startsWith("<pre>") ||
+                block.startsWith("%%CODEBLOCK")
+            ) {
+                return block;
+            }
+
+            return "<p>" +
+                block.replace(/\n/g, "<br>") +
+                "</p>";
+        })
+        .join("");
+
+    // Restore code blocks.
+    text = text.replace(
+        /%%CODEBLOCK(\d+)%%/g,
+        (match, index) => codeBlocks[Number(index)]
+    );
+
+    return text;
+}
+
+/* ==========================================
+   MESSAGE DISPLAY
+========================================== */
+
+function addMessage(role, content) {
+
+    welcomeElement.style.display = "none";
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className =
+        "message " +
+        (role === "user" ? "user" : "assistant");
+
+    const roleLabel = document.createElement("div");
+
+    roleLabel.className = "message-role";
+
+    roleLabel.textContent =
+        role === "user" ? "YOU" : "12n0name AI";
+
+    const messageContent = document.createElement("div");
+
+    messageContent.className = "message-content";
+
+    messageContent.innerHTML =
+        renderMarkdown(content);
+
+    wrapper.appendChild(roleLabel);
+    wrapper.appendChild(messageContent);
+
+    messagesElement.appendChild(wrapper);
+
+    scrollToBottom();
+
+    return messageContent;
+}
+
+function scrollToBottom() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+/* ==========================================
+   GENERATING INDICATOR
+========================================== */
+
+function showTyping() {
+
+    const element = document.createElement("div");
+
+    element.className = "typing";
+    element.id = "typingIndicator";
+
+    element.textContent = "12n0name AI is thinking...";
+
+    messagesElement.appendChild(element);
+
+    scrollToBottom();
+}
+
+function removeTyping() {
+
+    const element =
+        document.getElementById("typingIndicator");
+
+    if (element) {
+        element.remove();
     }
-
-    if (inCode) {
-        html += createCodeBlockHTML(codeBuffer.join("\n"));
-    }
-
-    return html;
 }
 
-/* =========================================
-   MESSAGES
-========================================= */
-
-function addMessage(role, text) {
-    const welcome = document.getElementById("welcome");
-    if (welcome) welcome.remove();
-
-    const message = document.createElement("div");
-    message.className = "message " + role;
-
-    const bubble = document.createElement("div");
-    bubble.className = "bubble";
-
-    if (role === "user") {
-        bubble.textContent = text;
-    } else {
-        bubble.innerHTML = formatResponse(text);
-    }
-
-    message.appendChild(bubble);
-    chatInner.appendChild(message);
-
-    scrollBottom();
-    return bubble;
-}
-
-function scrollBottom() {
-    chat.scrollTop = chat.scrollHeight;
-}
-
-/* =========================================
-   GENERATION CONTROLS
-========================================= */
-
-function setGenerating(value) {
-    generating = value;
-    sendBtn.style.display = value ? "none" : "flex";
-    stopBtn.style.display = value ? "flex" : "none";
-    input.disabled = value;
-}
-
-function stopGeneration() {
-    if (controller) {
-        controller.abort();
-        controller = null;
-    }
-
-    setGenerating(false);
-}
-
-/* =========================================
-   CHAT REQUEST
-========================================= */
+/* ==========================================
+   SEND MESSAGE
+========================================== */
 
 async function sendMessage() {
-    if (generating) return;
 
-    const text = input.value.trim();
-    if (!text) return;
+    const message = promptInput.value.trim();
 
-    input.value = "";
-    input.style.height = "auto";
+    if (!message || isGenerating) {
+        return;
+    }
 
-    addMessage("user", text);
+    if (!serverOnline) {
+        addMessage(
+            "assistant",
+            "The AI server is currently offline. Please try again when it is online."
+        );
+        return;
+    }
+
+    promptInput.value = "";
+    promptInput.style.height = "auto";
 
     conversation.push({
         role: "user",
-        content: text
+        content: message
     });
 
-    setGenerating(true);
+    addMessage("user", message);
+
+    isGenerating = true;
+
+    sendButton.style.display = "none";
+    stopButton.style.display = "inline-block";
+
+    showTyping();
 
     controller = new AbortController();
 
-    const aiBubble = addMessage("ai", "Thinking...");
-
     try {
-        const response = await fetch(CHAT_PROXY_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
+
+        const requestMessages = [
+            {
+                role: "system",
+                content: SYSTEM_PROMPT
             },
+            ...conversation.slice(-39)
+        ];
+
+        const response = await fetch(CHAT_PROXY_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            signal: controller.signal,
+
             body: JSON.stringify({
-                messages: conversation,
-                temperature: 0.7,
-                max_tokens: 2048,
-                stream: false,
-                web_search: Boolean(webSearchToggle && webSearchToggle.checked)
-            }),
-            signal: controller.signal
+
+                messages: requestMessages,
+
+                max_tokens: MAX_OUTPUT_TOKENS,
+
+                temperature: 0.5,
+
+                web_search: webSearch.checked
+
+            })
+
         });
 
         if (!response.ok) {
-            if (response.status === 404) {
-                throw new Error("BACKEND_NOT_CONFIGURED");
-            }
 
-            if (response.status === 401 || response.status === 403) {
-                throw new Error("BACKEND_AUTH_ERROR");
-            }
+            const errorText = await response.text();
 
-            if (response.status === 429) {
-                throw new Error("WEB_SEARCH_LIMIT");
-            }
-
-            if (response.status === 503 && webSearchToggle && webSearchToggle.checked) {
-                throw new Error("WEB_SEARCH_NOT_CONFIGURED");
-            }
-
-            throw new Error("HTTP_" + response.status);
+            throw new Error(
+                "HTTP " + response.status +
+                ": " + errorText.slice(0, 300)
+            );
         }
 
         const data = await response.json();
-        const answer = data?.choices?.[0]?.message?.content;
 
-        if (typeof answer !== "string" || !answer.trim()) {
-            throw new Error("EMPTY_MODEL_RESPONSE");
+        /*
+           Supports the usual OpenAI-compatible
+           llama.cpp response format.
+        */
+
+        const answer =
+            data.choices?.[0]?.message?.content ??
+            data.choices?.[0]?.text ??
+            data.response ??
+            data.message ??
+            null;
+
+        if (
+            typeof answer !== "string" ||
+            !answer.trim()
+        ) {
+            throw new Error(
+                "The AI returned an empty or unexpected response."
+            );
         }
-
-        aiBubble.innerHTML = formatResponse(answer);
 
         conversation.push({
             role: "assistant",
             content: answer
         });
 
+        removeTyping();
+
+        addMessage("assistant", answer);
+
     } catch (error) {
+
+        removeTyping();
+
         if (error.name === "AbortError") {
-            aiBubble.textContent = "Generation stopped.";
-        } else if (error.message === "BACKEND_NOT_CONFIGURED") {
-            aiBubble.textContent =
-                "Chat backend is not configured yet. The server health check is separate and can still show Online.";
-        } else if (error.message === "BACKEND_AUTH_ERROR") {
-            aiBubble.textContent =
-                "Backend authentication failed. Check the private server configuration.";
-        } else if (error.message === "EMPTY_MODEL_RESPONSE") {
-            aiBubble.textContent =
-                "The model returned an empty response. Check the llama.cpp generation logs.";
-        } else if (error.message === "WEB_SEARCH_LIMIT") {
-            aiBubble.textContent =
-                "Web search is temporarily unavailable because the search service reported a usage or rate limit. Try again later or check your Tavily account.";
-        } else if (error.message === "WEB_SEARCH_NOT_CONFIGURED") {
-            aiBubble.textContent =
-                "Web search is not configured on the server. Check that TAVILY_API_KEY is available to the Python proxy, then restart the proxy.";
+
+            addMessage(
+                "assistant",
+                "Generation stopped."
+            );
+
         } else {
-            aiBubble.textContent =
-                "Chat request failed: " + error.message;
+
+            console.error("Chat error:", error);
+
+            addMessage(
+                "assistant",
+                "Chat request failed: " + error.message
+            );
+
         }
 
-        // Remove failed user turn from conversation history.
-        conversation.pop();
-
     } finally {
+
+        isGenerating = false;
         controller = null;
-        setGenerating(false);
-        scrollBottom();
-        input.focus();
+
+        sendButton.style.display = "inline-block";
+        stopButton.style.display = "none";
+
+        promptInput.focus();
     }
 }
 
-/* =========================================
-   KEYBOARD
-========================================= */
+/* ==========================================
+   STOP GENERATION
+========================================== */
 
-input.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
+stopButton.addEventListener("click", () => {
+
+    if (controller) {
+        controller.abort();
+    }
+
+});
+
+/* ==========================================
+   SEND BUTTON
+========================================== */
+
+sendButton.addEventListener(
+    "click",
+    sendMessage
+);
+
+/* ==========================================
+   KEYBOARD
+========================================== */
+
+promptInput.addEventListener("keydown", event => {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey
+    ) {
         event.preventDefault();
         sendMessage();
     }
+
 });
 
-input.addEventListener("input", function() {
-    this.style.height = "auto";
-    this.style.height = Math.min(this.scrollHeight, 160) + "px";
+/* ==========================================
+   AUTO RESIZE TEXTAREA
+========================================== */
+
+promptInput.addEventListener("input", () => {
+
+    promptInput.style.height = "auto";
+
+    promptInput.style.height =
+        Math.min(promptInput.scrollHeight, 180) +
+        "px";
+
+});
+
+/* ==========================================
+   NEW CHAT
+========================================== */
+
+function newChat() {
+
+    if (isGenerating && controller) {
+        controller.abort();
+    }
+
+    conversation = [];
+
+    messagesElement.innerHTML = "";
+
+    welcomeElement.style.display = "flex";
+
+    promptInput.value = "";
+
+    promptInput.focus();
+}
+
+document
+    .getElementById("newChatButton")
+    .addEventListener("click", newChat);
+
+document
+    .getElementById("clearButton")
+    .addEventListener("click", newChat);
+
+/* ==========================================
+   THEME SWITCH
+========================================== */
+
+document
+    .getElementById("themeButton")
+    .addEventListener("click", () => {
+
+        document.body.classList.toggle("light");
+
+        const light =
+            document.body.classList.contains("light");
+
+        localStorage.setItem(
+            "12n0name-theme",
+            light ? "light" : "dark"
+        );
+
+    });
+
+if (
+    localStorage.getItem("12n0name-theme") === "light"
+) {
+    document.body.classList.add("light");
+}
+
+/* ==========================================
+   MOBILE SIDEBAR
+========================================== */
+
+const sidebar =
+    document.getElementById("sidebar");
+
+document
+    .getElementById("menuButton")
+    .addEventListener("click", () => {
+
+        sidebar.classList.toggle("open");
+
+    });
+
+document.addEventListener("click", event => {
+
+    if (
+        window.innerWidth <= 700 &&
+        sidebar.classList.contains("open") &&
+        !sidebar.contains(event.target) &&
+        !event.target.closest("#menuButton")
+    ) {
+        sidebar.classList.remove("open");
+    }
+
 });
 
 </script>
+
 </body>
 </html>
