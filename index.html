@@ -425,7 +425,40 @@ button {color:inherit;cursor:pointer}
     font-size:12px;
 }
 
-.search-toggle input {accent-color:var(--accent)}
+.search-toggle input,.image-mode-toggle {
+    display:inline-flex; align-items:center; gap:9px; color:var(--muted);
+    font-size:12px; cursor:pointer; white-space:nowrap; user-select:none;
+    padding:6px 11px; border:1px solid var(--border); border-radius:999px;
+    background:rgba(255,255,255,.025); transition:all .22s ease;
+}
+.image-mode-toggle input {
+    appearance:none; -webkit-appearance:none; width:16px; height:16px; margin:0;
+    border-radius:5px; border:1.5px solid #718096; background:rgba(8,16,32,.8);
+    display:grid; place-content:center; cursor:pointer; transition:all .2s ease;
+}
+.image-mode-toggle input::before {
+    content:""; width:8px; height:4px; border-left:2px solid #06101e;
+    border-bottom:2px solid #06101e; transform:rotate(-45deg) scale(0);
+    transition:transform .15s ease;
+}
+.image-mode-toggle input:checked {
+    border-color:#42c8ff; background:#42c8ff;
+    box-shadow:0 0 7px #20baff,0 0 17px #168bff99,0 0 28px #168bff55;
+}
+.image-mode-toggle input:checked::before {transform:rotate(-45deg) scale(1)}
+.image-mode-toggle:has(input:checked) {
+    color:#8edfff; border-color:#32baff;
+    background:linear-gradient(120deg,rgba(0,153,255,.18),rgba(0,225,255,.08));
+    box-shadow:0 0 9px #168bff66,inset 0 0 12px #168bff1c;
+}
+.image-mode-toggle:focus-within {outline:2px solid #42c8ff88;outline-offset:3px}
+.resolution-wrap {display:none;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap}
+body.image-mode .resolution-wrap {display:flex}
+.resolution-wrap select {
+    max-width:165px; padding:6px 7px; border:1px solid var(--border);
+    border-radius:8px; background:var(--surface); color:var(--text);
+    font:inherit; font-size:11px; outline:none;
+}
 
 .token-label {
     color:var(--muted);
@@ -455,6 +488,12 @@ button {color:inherit;cursor:pointer}
     border-radius:10px;
     background:var(--hover);
 }
+
+.generated-image-card {max-width:min(100%,760px);margin-top:8px}
+.generated-image-card img {display:block;width:auto;max-width:100%;max-height:75vh;height:auto;border-radius:13px;border:1px solid var(--border);background:#111}
+.generated-image-actions {display:flex;gap:10px;margin-top:10px}
+.image-download {display:inline-flex;align-items:center;padding:9px 13px;border-radius:9px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12px;text-decoration:none}
+.image-download:hover {border-color:var(--accent);color:var(--accent)}
 
 .footer-note {
     margin-top:10px;
@@ -513,8 +552,32 @@ button {color:inherit;cursor:pointer}
     .welcome h1 {font-size:30px}
     .message.user {max-width:92%}
     .token-label {display:none}
+    .input-options {gap:9px;flex-wrap:wrap}
+    .resolution-wrap select {max-width:145px}
     .code-container pre {padding:12px}
 }
+
+/* IMAGE GENERATION CONFIRMATION */
+.image-confirm-backdrop {
+    position:fixed; inset:0; z-index:1000; display:none; place-items:center;
+    padding:18px; background:rgba(2,8,20,.76); backdrop-filter:blur(12px);
+}
+.image-confirm-backdrop.show {display:grid}
+.image-confirm-panel {
+    width:min(440px,100%); padding:22px; border-radius:20px;
+    border:1px solid rgba(56,190,255,.55);
+    background:linear-gradient(145deg,rgba(13,25,48,.98),rgba(5,13,29,.98));
+    box-shadow:0 0 18px #168bff55,0 0 55px #168bff2b,inset 0 0 24px #168bff12;
+}
+.image-confirm-panel h2 {margin:0 0 8px;font-size:19px;color:#a8e6ff}
+.image-confirm-panel p {margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.image-confirm-prompt {margin:14px 0;padding:12px;border-radius:12px;background:#07152a;border:1px solid #238ed955;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font-size:13px}
+.image-confirm-size {font-size:12px;color:#7fd7ff;margin-bottom:18px}
+.image-confirm-actions {display:flex;justify-content:flex-end;gap:9px}
+.image-confirm-actions button {border-radius:10px;padding:10px 15px;font:inherit;font-size:13px;cursor:pointer}
+.image-confirm-cancel {color:var(--text);background:transparent;border:1px solid var(--border)}
+.image-confirm-create {color:#041321;background:linear-gradient(110deg,#48c7ff,#65f0ff);border:1px solid #7de4ff;font-weight:700;box-shadow:0 0 13px #1aaeff77}
+.image-confirm-create:hover {box-shadow:0 0 20px #1aaeffaa;filter:brightness(1.08)}
 
 /* REDUCED MOTION */
 
@@ -1377,7 +1440,24 @@ body.light .top-left > strong::before {
                     <span class="search-state" id="realtimeSearchState" aria-live="polite">OFF</span>
                 </label>
 
-                <span class="token-label">Maximum: 8,192 tokens</span>
+                <label class="image-mode-toggle" title="Generate an image with local Stable Diffusion / Forge">
+                    <input type="checkbox" id="imageModeToggle">
+                    <span>Image</span>
+                </label>
+
+                <label class="resolution-wrap" for="imageResolution">
+                    <span>Size</span>
+                    <select id="imageResolution" aria-label="Image resolution">
+                        <option value="512x512" selected>Square · 512 × 512</option>
+                        <option value="768x768">Square HD · 768 × 768</option>
+                        <option value="1024x1024">Square Ultra · 1024 × 1024</option>
+                        <option value="768x1024">Portrait · 768 × 1024</option>
+                        <option value="1024x768">Landscape · 1024 × 768</option>
+                        <option value="1280x720">Wide · 1280 × 720</option>
+                    </select>
+                </label>
+
+                <span class="token-label" id="tokenLabel">Maximum: 8,192 tokens</span>
             </div>
 
             <div>
@@ -1455,6 +1535,24 @@ const sendButton = document.getElementById("sendButton");
 const stopButton = document.getElementById("stopButton");
 const webSearchToggle = document.getElementById("webSearchToggle");
 const realtimeSearchState = document.getElementById("realtimeSearchState");
+const imageModeToggle = document.getElementById("imageModeToggle");
+const imageResolution = document.getElementById("imageResolution");
+const tokenLabel = document.getElementById("tokenLabel");
+
+// Local Forge / Stable Diffusion WebUI API. Change this only if Forge uses another port.
+const FORGE_API_URL = "http://127.0.0.1:7860/sdapi/v1/txt2img";
+
+function updateModeUI() {
+    const imageMode = imageModeToggle.checked;
+    document.body.classList.toggle("image-mode", imageMode);
+    messageInput.placeholder = imageMode
+        ? "Describe the image you want to create..."
+        : "Message 12n0name AI...";
+    tokenLabel.textContent = imageMode ? "" : "Maximum: 8,192 tokens";
+    if (!imageMode) webSearchToggle.checked = webSearchToggle.checked;
+}
+imageModeToggle.addEventListener("change", updateModeUI);
+updateModeUI();
 
 function updateRealtimeSearchState() {
     const enabled = webSearchToggle.checked;
@@ -1801,12 +1899,123 @@ function stopGeneration() {
     setGenerating(false);
 }
 
+/* IMAGE GENERATION CONFIRMATION — image prompts never go to the LLM */
+const imageConfirmBackdrop = document.createElement("div");
+imageConfirmBackdrop.className = "image-confirm-backdrop";
+imageConfirmBackdrop.setAttribute("role", "dialog");
+imageConfirmBackdrop.setAttribute("aria-modal", "true");
+imageConfirmBackdrop.setAttribute("aria-labelledby", "imageConfirmTitle");
+imageConfirmBackdrop.innerHTML = `
+  <div class="image-confirm-panel">
+    <h2 id="imageConfirmTitle">Create this image?</h2>
+    <p>Review your prompt and resolution before sending it to local Forge.</p>
+    <div class="image-confirm-prompt" id="imageConfirmPrompt"></div>
+    <div class="image-confirm-size" id="imageConfirmSize"></div>
+    <div class="image-confirm-actions">
+      <button type="button" class="image-confirm-cancel" id="imageConfirmCancel">Cancel</button>
+      <button type="button" class="image-confirm-create" id="imageConfirmCreate">Create image</button>
+    </div>
+  </div>`;
+document.body.appendChild(imageConfirmBackdrop);
+let pendingImagePrompt = "";
+function closeImageConfirmation() {
+    imageConfirmBackdrop.classList.remove("show");
+    pendingImagePrompt = "";
+}
+function askBeforeImageCreation(prompt) {
+    const [width, height] = imageResolution.value.split("x").map(Number);
+    pendingImagePrompt = prompt;
+    document.getElementById("imageConfirmPrompt").textContent = prompt;
+    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height} · Local Forge model`;
+    imageConfirmBackdrop.classList.add("show");
+    document.getElementById("imageConfirmCreate").focus();
+}
+document.getElementById("imageConfirmCancel").addEventListener("click", closeImageConfirmation);
+imageConfirmBackdrop.addEventListener("click", event => {
+    if (event.target === imageConfirmBackdrop) closeImageConfirmation();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && imageConfirmBackdrop.classList.contains("show")) closeImageConfirmation();
+});
+document.getElementById("imageConfirmCreate").addEventListener("click", async () => {
+    const prompt = pendingImagePrompt;
+    if (!prompt) return;
+    closeImageConfirmation();
+    messageInput.value = "";
+    messageInput.style.height = "48px";
+    await generateImage(prompt);
+});
+
+/* LOCAL IMAGE GENERATION */
+
+async function generateImage(prompt) {
+    const [width, height] = imageResolution.value.split("x").map(Number);
+    addMessage("user", prompt);
+    const imageBody = addMessage("assistant", "Generating image locally...\n\nKeep this tab open while Forge works.");
+    setGenerating(true);
+    controller = new AbortController();
+
+    try {
+        const response = await fetch(FORGE_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                prompt, width, height, steps: 20, cfg_scale: 7,
+                sampler_name: "DPM++ 2M", batch_size: 1, n_iter: 1
+            }),
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            const detail = await response.text();
+            throw new Error("Forge HTTP " + response.status + (detail ? ": " + detail.slice(0, 500) : ""));
+        }
+
+        const data = await response.json();
+        const encoded = data.images?.[0];
+        if (!encoded) throw new Error("Forge returned no image. Check the Forge console/log.");
+
+        imageBody.textContent = "";
+        const card = document.createElement("div");
+        card.className = "generated-image-card";
+        const img = document.createElement("img");
+        img.alt = "Generated image: " + prompt;
+        img.src = encoded.startsWith("data:") ? encoded : "data:image/png;base64," + encoded;
+        img.loading = "lazy";
+        const actions = document.createElement("div");
+        actions.className = "generated-image-actions";
+        const download = document.createElement("a");
+        download.className = "image-download";
+        download.textContent = "↓ Download image";
+        download.href = img.src;
+        download.download = "12n0name-generated-" + width + "x" + height + ".png";
+        actions.appendChild(download);
+        card.append(img, actions);
+        imageBody.appendChild(card);
+        if (Array.isArray(data.info)) { /* Forge metadata may vary by build; image is already displayed. */ }
+        scrollBottom();
+    } catch (error) {
+        imageBody.textContent = error.name === "AbortError"
+            ? "Image request stopped. (Forge may continue processing the request on the PC.)"
+            : "Image generation failed: " + error.message + "\n\nCheck that Forge is running with API access enabled at " + FORGE_API_URL + " and that browser CORS is allowed.";
+    } finally {
+        controller = null;
+        setGenerating(false);
+    }
+}
+
 /* CHAT REQUEST */
 
 async function sendMessage() {
     const text = messageInput.value.trim();
 
     if(!text || isGenerating) return;
+
+    if (imageModeToggle.checked) {
+        // Confirmation is required before the prompt is sent to Forge.
+        askBeforeImageCreation(text);
+        return;
+    }
 
     conversation.push({role:"user",content:text});
     addMessage("user",text);
