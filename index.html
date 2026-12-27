@@ -1540,7 +1540,7 @@ const imageResolution = document.getElementById("imageResolution");
 const tokenLabel = document.getElementById("tokenLabel");
 
 // Local Forge / Stable Diffusion WebUI API. Change this only if Forge uses another port.
-const FORGE_API_URL = "http://127.0.0.1:7860/sdapi/v1/txt2img";
+const FORGE_API_URL = "https://desktop-1dmcset.tail77d397.ts.net/api/image/sdapi/v1/txt2img";
 
 function updateModeUI() {
     const imageMode = imageModeToggle.checked;
@@ -1961,7 +1961,7 @@ async function generateImage(prompt) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 prompt, width, height, steps: 20, cfg_scale: 7,
-                sampler_name: "DPM++ 2M", batch_size: 1, n_iter: 1
+                sampler_name: "DPM++ 2M Karras", batch_size: 1, n_iter: 1
             }),
             signal: controller.signal
         });
@@ -1997,7 +1997,7 @@ async function generateImage(prompt) {
     } catch (error) {
         imageBody.textContent = error.name === "AbortError"
             ? "Image request stopped. (Forge may continue processing the request on the PC.)"
-            : "Image generation failed: " + error.message + "\n\nCheck that Forge is running with API access enabled at " + FORGE_API_URL + " and that browser CORS is allowed.";
+            : "Image generation failed: " + error.message + "\n\nCheck that the 12n0name proxy, Forge, and Tailscale Funnel are running. Endpoint: " + FORGE_API_URL; 
     } finally {
         controller = null;
         setGenerating(false);
