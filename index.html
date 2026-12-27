@@ -1924,7 +1924,7 @@ function askBeforeImageCreation(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
     pendingImagePrompt = prompt;
     document.getElementById("imageConfirmPrompt").textContent = prompt;
-    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height} · Local Forge model`;
+    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height}`;
     imageConfirmBackdrop.classList.add("show");
     document.getElementById("imageConfirmCreate").focus();
 }
