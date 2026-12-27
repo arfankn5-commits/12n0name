@@ -1632,8 +1632,7 @@ async function checkServer() {
         status.textContent = "Online";
 
         detail.textContent =
-            "12n0name AI · v" + (data.version || "?") +
-            " · Realtime Search " + (data.web_search ? "available" : "unavailable");
+            "Realtime Search " + (data.web_search ? "available" : "unavailable");
 
     } catch(error) {
         dot.className = "status-dot offline";
