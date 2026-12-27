@@ -1922,10 +1922,21 @@ function closeImageConfirmation() {
 }
 function askBeforeImageCreation(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
+
     pendingImagePrompt = prompt;
+
     document.getElementById("imageConfirmPrompt").textContent = prompt;
-    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height}`;
+
+    const pixels = width * height;
+    const estimatedSeconds = Math.ceil(
+        15 * pixels / (512 * 512)
+    );
+
+    document.getElementById("imageConfirmSize").textContent =
+        `Output size: ${width} × ${height} · Estimated time: ${estimatedSeconds}s`;
+
     imageConfirmBackdrop.classList.add("show");
+
     document.getElementById("imageConfirmCreate").focus();
 }
 document.getElementById("imageConfirmCancel").addEventListener("click", closeImageConfirmation);
