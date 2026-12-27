@@ -1950,7 +1950,7 @@ document.getElementById("imageConfirmCreate").addEventListener("click", async ()
 async function generateImage(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
     addMessage("user", prompt);
-    const imageBody = addMessage("assistant", "Generating image locally...\n\nKeep this tab open while Forge works.");
+    const imageBody = addMessage("assistant", "Generating image.....");
     setGenerating(true);
     controller = new AbortController();
 
