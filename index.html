@@ -1388,7 +1388,8 @@ body.light .top-left > strong::before {
         <button class="side-button" id="themeButton">☼ Change theme</button>
 
         <div class="server-detail">
-            12n0name AI
+            12n0name AI v6.4<br>
+            Local AI · llama.cpp
         </div>
 
     </div>
@@ -1538,8 +1539,11 @@ const imageModeToggle = document.getElementById("imageModeToggle");
 const imageResolution = document.getElementById("imageResolution");
 const tokenLabel = document.getElementById("tokenLabel");
 
-// Local Forge / Stable Diffusion WebUI API. Change this only if Forge uses another port.
-const FORGE_API_URL = "https://desktop-1dmcset.tail77d397.ts.net/api/image/sdapi/v1/txt2img";
+// Forge is accessed only through the existing Tailscale Funnel proxy.
+const FORGE_API_URL =
+"https://desktop-1dmcset.tail77d397.ts.net/api/image/sdapi/v1/txt2img";
+const FORGE_INTERRUPT_URL =
+"https://desktop-1dmcset.tail77d397.ts.net/api/image/sdapi/v1/interrupt";
 
 function updateModeUI() {
     const imageMode = imageModeToggle.checked;
@@ -1565,6 +1569,7 @@ updateRealtimeSearchState();
 let conversation = [];
 let controller = null;
 let isGenerating = false;
+let isImageGenerating = false;
 
 /* SIDEBAR */
 
@@ -1632,7 +1637,8 @@ async function checkServer() {
         status.textContent = "Online";
 
         detail.textContent =
-            "Realtime Search " + (data.web_search ? "available" : "unavailable");
+            "12n0name AI · v" + (data.version || "?") +
+            " · Realtime Search " + (data.web_search ? "available" : "unavailable");
 
     } catch(error) {
         dot.className = "status-dot offline";
@@ -1892,9 +1898,23 @@ function setGenerating(value) {
 }
 
 function stopGeneration() {
+    if (!isGenerating) return;
+
+    // Forge interrupt is a separate request from aborting the browser fetch.
+    // It is sent through the existing proxy; raw Forge remains on loopback.
+    if (isImageGenerating) {
+        fetch(FORGE_INTERRUPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+            keepalive: true
+        }).catch(error => {
+            console.error("Forge interrupt failed:", error);
+        });
+    }
+
+    // Let the active request's finally block restore the UI.
     controller?.abort();
-    controller = null;
-    setGenerating(false);
 }
 
 /* IMAGE GENERATION CONFIRMATION — image prompts never go to the LLM */
@@ -1924,7 +1944,7 @@ function askBeforeImageCreation(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
     pendingImagePrompt = prompt;
     document.getElementById("imageConfirmPrompt").textContent = prompt;
-    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height}`;
+    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height} · Local Forge model`;
     imageConfirmBackdrop.classList.add("show");
     document.getElementById("imageConfirmCreate").focus();
 }
@@ -1949,8 +1969,9 @@ document.getElementById("imageConfirmCreate").addEventListener("click", async ()
 async function generateImage(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
     addMessage("user", prompt);
-    const imageBody = addMessage("assistant", "Generating image.....");
+    const imageBody = addMessage("assistant", "Generating image locally...\n\nKeep this tab open while Forge works.");
     setGenerating(true);
+    isImageGenerating = true;
     controller = new AbortController();
 
     try {
@@ -1959,7 +1980,7 @@ async function generateImage(prompt) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 prompt, width, height, steps: 20, cfg_scale: 7,
-                sampler_name: "DPM++ 2M Karras", batch_size: 1, n_iter: 1
+                sampler_name: "DPM++ 2M", batch_size: 1, n_iter: 1
             }),
             signal: controller.signal
         });
@@ -1994,10 +2015,11 @@ async function generateImage(prompt) {
         scrollBottom();
     } catch (error) {
         imageBody.textContent = error.name === "AbortError"
-            ? "Image request stopped."
-            : "Image generation failed: " + error.message + "\n\nCheck that the 12n0name proxy, Forge, and Tailscale Funnel are running. Endpoint: " + FORGE_API_URL; 
+            ? "Image request stopped. (Forge may continue processing the request on the PC.)"
+            : "Image generation failed: " + error.message + "\n\nCheck that Forge is running with API access enabled at " + FORGE_API_URL + " and that browser CORS is allowed.";
     } finally {
         controller = null;
+        isImageGenerating = false;
         setGenerating(false);
     }
 }
