@@ -1389,7 +1389,7 @@ body.light .top-left > strong::before {
 
         <div class="server-detail">
             12n0name AI v6.4<br>
-            Local AI · llama.cpp
+            Your intelligent AI assistant
         </div>
 
     </div>
@@ -1440,7 +1440,7 @@ body.light .top-left > strong::before {
                     <span class="search-state" id="realtimeSearchState" aria-live="polite">OFF</span>
                 </label>
 
-                <label class="image-mode-toggle" title="Generate an image with local Stable Diffusion / Forge">
+                <label class="image-mode-toggle" title="Create an image">
                     <input type="checkbox" id="imageModeToggle">
                     <span>Image</span>
                 </label>
@@ -1630,15 +1630,15 @@ async function checkServer() {
         const data = await response.json();
 
         if (data.status !== "proxy_online") {
-            throw new Error("Proxy unavailable");
+            throw new Error("Service unavailable");
         }
 
         dot.className = "status-dot online";
         status.textContent = "Online";
 
         detail.textContent =
-            "12n0name AI · v" + (data.version || "?") +
-            " · Realtime Search " + (data.web_search ? "available" : "unavailable");
+            "12n0name AI · Online" +
+            (data.web_search ? " · Realtime Search available" : "");
 
     } catch(error) {
         dot.className = "status-dot offline";
@@ -1926,7 +1926,7 @@ imageConfirmBackdrop.setAttribute("aria-labelledby", "imageConfirmTitle");
 imageConfirmBackdrop.innerHTML = `
   <div class="image-confirm-panel">
     <h2 id="imageConfirmTitle">Create this image?</h2>
-    <p>Review your prompt and resolution before sending it to local Forge.</p>
+    <p>Review your prompt and resolution before creating your image.</p>
     <div class="image-confirm-prompt" id="imageConfirmPrompt"></div>
     <div class="image-confirm-size" id="imageConfirmSize"></div>
     <div class="image-confirm-actions">
@@ -1944,7 +1944,7 @@ function askBeforeImageCreation(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
     pendingImagePrompt = prompt;
     document.getElementById("imageConfirmPrompt").textContent = prompt;
-    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height} · Local Forge model`;
+    document.getElementById("imageConfirmSize").textContent = `Output size: ${width} × ${height}`;
     imageConfirmBackdrop.classList.add("show");
     document.getElementById("imageConfirmCreate").focus();
 }
@@ -1969,7 +1969,7 @@ document.getElementById("imageConfirmCreate").addEventListener("click", async ()
 async function generateImage(prompt) {
     const [width, height] = imageResolution.value.split("x").map(Number);
     addMessage("user", prompt);
-    const imageBody = addMessage("assistant", "Generating image locally...\n\nKeep this tab open while Forge works.");
+    const imageBody = addMessage("assistant", "Generating image...\n\nPlease wait while your image is created.");
     setGenerating(true);
     isImageGenerating = true;
     controller = new AbortController();
@@ -1987,12 +1987,12 @@ async function generateImage(prompt) {
 
         if (!response.ok) {
             const detail = await response.text();
-            throw new Error("Forge HTTP " + response.status + (detail ? ": " + detail.slice(0, 500) : ""));
+            throw new Error("Image service error (" + response.status + ")");
         }
 
         const data = await response.json();
         const encoded = data.images?.[0];
-        if (!encoded) throw new Error("Forge returned no image. Check the Forge console/log.");
+        if (!encoded) throw new Error("No image was returned. Please try again.");
 
         imageBody.textContent = "";
         const card = document.createElement("div");
@@ -2015,8 +2015,8 @@ async function generateImage(prompt) {
         scrollBottom();
     } catch (error) {
         imageBody.textContent = error.name === "AbortError"
-            ? "Image request stopped. (Forge may continue processing the request on the PC.)"
-            : "Image generation failed: " + error.message + "\n\nCheck that Forge is running with API access enabled at " + FORGE_API_URL + " and that browser CORS is allowed.";
+            ? "Image creation stopped."
+            : "Image creation failed. Please try again.";
     } finally {
         controller = null;
         isImageGenerating = false;
